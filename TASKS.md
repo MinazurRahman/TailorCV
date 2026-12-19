@@ -4,6 +4,8 @@ Work through the phases in order. Finish a phase completely (code, tests, accept
 
 Always read `design.md` before touching any UI. Keep `PROGRESS.md` updated (done, in progress, decisions, open questions).
 
+`SECURITY.md` is binding for every phase, alongside `design.md`. A phase is not complete until its security acceptance checks below pass.
+
 ## Product summary
 
 A web app that creates ATS-friendly CVs. Users either upload an existing CV (PDF/DOCX) or fill in forms (basic information, summary, experience, education, skills, certifications, projects). The core feature: the user pastes a job description, and the app produces a tailored version of their CV for that job, shows every proposed change for approval, and exports DOCX, PDF, or plain text.
@@ -53,6 +55,12 @@ The AI may only reorder, rephrase, condense, and emphasise facts that already ex
 
 **Acceptance:** `npm run dev`, `lint`, `typecheck`, `test` all pass on an empty app.
 
+**Security acceptance (SECURITY.md sections 4.3, 4.6, 4.7):**
+- ESLint `react/no-danger` is an error; `no-console` is an error in `src/app/api`, `src/lib/ai` and `src/lib/security`.
+- Secret scanning: a pre-commit hook blocks staged secrets and env files; CI runs gitleaks; GitHub secret scanning is on for the repository.
+- Lockfile committed; CI installs with `npm ci` and runs `npm audit` and `npm audit signatures`; Dependabot enabled; dependency install scripts disabled (`.npmrc`).
+- `.env*` ignored except `.env.example`, checked by a test; no `NEXT_PUBLIC_` variable holds a secret.
+
 ## Phase 1: Design plan, tokens, and app shell
 
 1. Invoke the `frontend-design` skill. Follow its two-pass process using `design.md` as the client brief. Write `docs/design-plan.md` (tokens, type, layout, ASCII wireframes) and review it against the hard bans in `design.md` section 2. Note what you changed.
@@ -90,6 +98,10 @@ The AI may only reorder, rephrase, condense, and emphasise facts that already ex
 
 **Acceptance:** exported DOCX opens in Word/LibreOffice and the PDF text is selectable and copy-pasteable in reading order; preview matches the export. Unit tests for the TXT builder and ATS checks.
 
+**Security acceptance (SECURITY.md section 4.4):**
+- DOCX, PDF and TXT builders treat all content as data; control characters, zero-width characters and bidirectional overrides are stripped, with a unit test.
+- Export files are built in the browser; no CV content is sent to the server to export.
+
 ## Phase 4: AI layer
 
 1. Provider adapter interface in `src/lib/ai/provider.ts`: `generateJson<T>({ system, user, schema })`. Implement Gemini first, then Groq and OpenRouter. Use JSON mode or structured output where available; on parse failure, retry once with a repair instruction, then return a typed error.
@@ -103,6 +115,15 @@ The AI may only reorder, rephrase, condense, and emphasise facts that already ex
 6. Mock provider (`AI_PROVIDER=mock`) returning fixture data, used by tests and by the UI during design work.
 
 **Acceptance:** unit tests with the mock provider cover schema validation, the repair retry, and the suspicious-change detector (include a test where the model invents a number and a tool). No API key ever reaches the client bundle.
+
+**Security acceptance (SECURITY.md sections 3, 4 and 5; build these here, not later):**
+- Layer B: distributed rate limits with Upstash Redis behind an adapter (in-memory only for local dev); limits as constants in `src/lib/security/limits.ts` (AI 5/min and 30/hour per client key, parse 10/hour, global daily AI cap); client key from the platform IP header plus a signed anonymous cookie; sliding window; one in-flight AI request per client key; 429 with `Retry-After` and a typed body; UI shows the product-voice message with a countdown.
+- Layer C: Cloudflare Turnstile (managed or invisible) before the first AI action; server verifies and issues a short-lived signed AI-session cookie; AI routes reject requests without it.
+- Layer D: circuit breaker after repeated provider 429/5xx (60 seconds); explicit max output tokens; 30-second timeout; abort on client disconnect; short-lived cache of analyze-job results keyed by a hash of the job text, holding no personal data; provider spending cap documented in `docs/runbook.md`.
+- Layer E on every route: POST only, JSON only (415), body size limit before parsing (413), Zod `.strict()` (400), `Origin`/`Sec-Fetch-Site` check (403), generic errors with an error code only.
+- Section 4: CSP with per-request nonces and the other security headers from `proxy`/middleware; cookies `HttpOnly`, `Secure`, `SameSite`, short-lived, signed with a rotatable secret; no stack traces or provider details in responses; no server fetch of user-supplied URLs.
+- Section 5: inputs wrapped as delimited data, never instructions; no model tools; strict JSON output with one repair retry; task lock (heuristic plus `not_a_cv`/`not_a_job` schema errors); invisible characters stripped before sending; boring system prompt with no secrets.
+- Logging: a redacting logger (timestamp, route, status, duration, hashed key, error code only); a test sends a sentinel string to each route and asserts it never appears in logs.
 
 ## Phase 5: Tailor flow UI (core feature)
 
@@ -126,6 +147,11 @@ The AI may only reorder, rephrase, condense, and emphasise facts that already ex
 
 **Acceptance:** tests with a few fixture CVs (single-column, two-column, with and without dates). Parsing failures fall back to a manual-entry path with extracted text visible for copy.
 
+**Security acceptance (SECURITY.md section 6):**
+- PDF and DOCX only, verified by magic bytes and extension; 5 MB limit; PDF page limit 10; DOCX decompressed-size guard or Web Worker extraction with a 10-second timeout.
+- `pdfjs-dist` runs in a worker with `isEvalSupported: false`, no scripting and no external resources; the file object is discarded after extraction.
+- Fixtures for a renamed `.exe`, a truncated PDF, an oversized file and a deeply compressed DOCX are rejected with friendly errors.
+
 ## Phase 7: Landing page, privacy, and help
 
 1. Landing page following `design.md` section 7. Hero uses the real HTML-built workspace illustration, not an image.
@@ -135,6 +161,12 @@ The AI may only reorder, rephrase, condense, and emphasise facts that already ex
 5. SEO basics: metadata, Open Graph, sitemap, robots, 404 and error pages in the product voice.
 
 **Acceptance:** Lighthouse accessibility 95+ on landing and app routes; no copy violates the voice rules in `design.md`.
+
+**Security acceptance (SECURITY.md section 2, items 4 to 8):**
+- Consent dialog states what is sent, to which provider, and that the provider has its own retention terms; consent stored with a version and re-asked when the provider changes; keyboard operable.
+- `docs/privacy-notes.md` documents the provider's retention and training policy; the privacy page mirrors it honestly.
+- Settings has "Export all my data" (JSON) and "Delete all my data" (with confirmation), plus the plain-language note that data is stored unencrypted in this browser profile.
+- No third-party trackers, analytics, chat widgets or ad scripts.
 
 ## Phase 8: QA, hardening, and deploy
 
@@ -147,6 +179,11 @@ The AI may only reorder, rephrase, condense, and emphasise facts that already ex
 7. Final design review: compare every screen against `design.md` hard bans; remove one decoration per screen.
 
 **Acceptance:** all tests green, deploy to Vercel preview works with env vars set, README is accurate.
+
+**Security acceptance (SECURITY.md sections 7 and 8):**
+- All tests from section 7 exist and pass (rate limits across two simulated instances, request hygiene, Turnstile, daily cap, headers, secrets in build output, log sentinel, injection fixtures, file safety, accessibility of security UI).
+- Docs: `docs/architecture.md`, `docs/threat-model.md`, `docs/privacy-notes.md`, `docs/runbook.md`, a SECURITY section in the README, and `/.well-known/security.txt`.
+- Final `npm audit`, and a manual review of every response header and cookie on the deployed preview.
 
 ---
 

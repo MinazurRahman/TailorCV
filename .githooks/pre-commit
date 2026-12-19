@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks commits that contain secrets or env files. Enable once per clone: npm run hooks
+exec node scripts/check-secrets.mjs --staged

@@ -9,7 +9,9 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "hooks": "git config core.hooksPath .githooks",
+    "check:secrets": "node scripts/check-secrets.mjs --dir .next/static"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -17,10 +19,14 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^7.0.22",
+    "@react-pdf/renderer": "^4.9.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
+    "docx": "^9.18.0",
     "lucide-react": "^1.94.0",
+    "mammoth": "^1.13.1",
     "next": "16.5.3",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "^7.94.0",
