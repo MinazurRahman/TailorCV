@@ -31,7 +31,7 @@ export function CvList() {
   const cvs = useMemo(() => Object.values(cvsById).sort((a, b) => b.meta.updatedAt.localeCompare(a.meta.updatedAt)), [cvsById])
   const [renaming, setRenaming] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<Cv | null>(null)
-  const { duplicateCv, deleteCv, restoreCv } = useCvStore.getState()
+  const { duplicateCv, deleteCv, putCv } = useCvStore.getState()
 
   if (!hydrated)
     return (
@@ -102,8 +102,13 @@ export function CvList() {
                   <span className="sm:hidden">Edited </span>
                   {dateFormat.format(new Date(cv.meta.updatedAt))}
                 </td>
-                {/* Match scores arrive with tailoring (Phase 5). */}
-                <td className="px-4 py-2.5 text-right text-ink-muted max-sm:hidden">Not scored</td>
+                <td className="px-4 py-2.5 text-right tabular-nums max-sm:hidden">
+                  {cv.meta.targetJob?.match !== undefined ? (
+                    <span className="text-ink">{cv.meta.targetJob.match}</span>
+                  ) : (
+                    <span className="text-ink-muted">Not scored</span>
+                  )}
+                </td>
                 <td className="px-2 py-2.5 max-sm:col-start-2 max-sm:row-span-3 max-sm:row-start-1 max-sm:p-0">{actions(cv)}</td>
               </tr>
             ))}
@@ -126,7 +131,7 @@ export function CvList() {
                 const snapshot = deleting
                 deleteCv(snapshot.meta.id)
                 setDeleting(null)
-                toast("CV deleted", { action: { label: "Undo", onClick: () => restoreCv(snapshot) } })
+                toast("CV deleted", { action: { label: "Undo", onClick: () => putCv(snapshot) } })
               }}
             >
               Delete CV

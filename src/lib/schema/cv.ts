@@ -67,7 +67,16 @@ export const metaSchema = z.strictObject({
   updatedAt: z.iso.datetime(),
   templateId: z.enum(TEMPLATE_IDS),
   paperSize: z.enum(PAPER_SIZES),
-  targetJob: z.strictObject({ title: text(160), company: text(120).optional() }).optional(),
+  /** Set on CVs produced by the Tailor flow. Optional fields, so older saved CVs stay valid. */
+  targetJob: z
+    .strictObject({
+      title: text(160),
+      company: text(120).optional(),
+      /** Keyword match score (0 to 100) against the job, after tailoring. */
+      match: z.number().int().min(0).max(100).optional(),
+      sourceCvId: id.optional(),
+    })
+    .optional(),
 })
 
 export const cvSchema = z.strictObject({

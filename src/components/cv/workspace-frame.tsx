@@ -34,6 +34,8 @@ export function WorkspaceFrame({
   title,
   status,
   action,
+  subheader,
+  leftKey,
   leftName,
   left,
   right,
@@ -41,6 +43,10 @@ export function WorkspaceFrame({
   title: string
   status?: React.ReactNode
   action?: React.ReactNode
+  /** A row under the title, such as the tailoring stepper. */
+  subheader?: React.ReactNode
+  /** Changing this resets the left panel, including its scroll position (e.g. per tailoring step). */
+  leftKey?: string
   leftName: string
   left: React.ReactNode
   right: React.ReactNode
@@ -52,6 +58,7 @@ export function WorkspaceFrame({
         <h1 className="min-w-0 flex-1 truncate text-section font-semibold text-ink">{title}</h1>
         {status}
         {action}
+        {subheader && <div className="w-full">{subheader}</div>}
         <div role="group" aria-label="View" className="flex w-full rounded-control border border-line-strong p-0.5 lg:hidden">
           {(["left", "right"] as const).map((v) => (
             <button
@@ -69,6 +76,7 @@ export function WorkspaceFrame({
       {/* Panels are positioned so visually hidden text inside them can't extend the page's scroll area. */}
       <div className="grid flex-1 lg:min-h-0 lg:grid-cols-[45fr_55fr] lg:grid-rows-[minmax(0,1fr)]">
         <section
+          key={leftKey}
           aria-label={leftName}
           className={cn("relative bg-surface lg:block lg:overflow-y-auto lg:border-r lg:border-line", view === "left" ? "block" : "hidden")}
         >

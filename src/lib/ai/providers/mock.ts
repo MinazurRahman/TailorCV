@@ -30,7 +30,6 @@ const SOFT = new Set(["Communication", "Leadership", "Stakeholder management"])
 
 const STRONG_VERBS: [RegExp, string][] = [
   [/^(worked on|was responsible for|responsible for)\s+/i, "Delivered "],
-  [/^(helped( to)?|assisted( with)?)\s+/i, "Supported "],
   [/^(made|did)\s+/i, "Created "],
   [/^(was in charge of|handled)\s+/i, "Led "],
 ]
@@ -41,7 +40,8 @@ const MOCKS: Record<AiTask, (user: string) => unknown> = {
     if (text.split(/\s+/).length < 20) return { error: "not_a_job" }
     const found = KNOWN_TERMS.filter((t) => new RegExp(`\\b${t.replace(/[.+]/g, "\\$&")}\\b`, "i").test(text))
     const hard = found.filter((t) => !SOFT.has(t))
-    const title = section(user, "job_title_hint") || text.split("\n").find((l) => l.trim().length > 3)?.trim().slice(0, 80) || "Untitled role"
+    const looking = text.match(/looking for an? ([\p{L} -]{3,60}?) to\b/iu)?.[1]
+    const title = section(user, "job_title_hint") || (looking ? looking[0].toUpperCase() + looking.slice(1) : "The role")
     return {
       title,
       company: section(user, "company_hint") || null,
@@ -94,9 +94,15 @@ const MOCKS: Record<AiTask, (user: string) => unknown> = {
         keywordsUsed: [],
       })
 
-    for (const group of cv.skills) {
-      const ordered = [...group.items].sort((a, b) => Number(mentions(b)) - Number(mentions(a)))
-      if (ordered.some((s, i) => s !== group.items[i]))
+    // The only new skills allowed are the ones the person confirmed; they go into the first group.
+    let confirmed: string[] = []
+    try {
+      confirmed = JSON.parse(section(user, "confirmed_skills"))
+    } catch {}
+    for (const [i, group] of cv.skills.entries()) {
+      const extra = i === 0 ? confirmed.filter((s) => !group.items.some((x) => x.toLowerCase() === s.toLowerCase())) : []
+      const ordered = [...group.items, ...extra].sort((a, b) => Number(mentions(b)) - Number(mentions(a)))
+      if (extra.length || ordered.some((s, i) => s !== group.items[i]))
         changes.push({ path: `skills.${group.id}.items`, after: ordered, reason: "Lists the skills the job asks for first.", keywordsUsed: ordered.filter(mentions) })
     }
     return { changes }

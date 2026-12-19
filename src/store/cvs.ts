@@ -17,8 +17,8 @@ type CvState = {
   duplicateCv: (id: string) => string | undefined
   renameCv: (id: string, name: string) => void
   deleteCv: (id: string) => void
-  /** Puts back a CV exactly as it was, for Undo. */
-  restoreCv: (cv: Cv) => void
+  /** Stores a CV exactly as given: Undo after delete, and saving a tailored CV. */
+  putCv: (cv: Cv) => void
   updateCv: (id: string, change: (cv: Cv) => Cv) => void
 }
 
@@ -93,7 +93,7 @@ export const useCvStore = create<CvState>()(
           delete cvs[id]
           return { cvs }
         }),
-      restoreCv: (cv) => set((s) => ({ cvs: { ...s.cvs, [cv.meta.id]: cv } })),
+      putCv: (cv) => set((s) => ({ cvs: { ...s.cvs, [cv.meta.id]: cv } })),
       updateCv: (id, change) =>
         set((s) => {
           const cv = s.cvs[id]

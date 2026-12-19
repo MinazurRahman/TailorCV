@@ -6,7 +6,18 @@ import { blockStyle, BULLET_INDENT_PT, LINE_HEIGHT, type Template } from "@/lib/
  * One block on the paper. Spacing is padding, never margin, so measured heights add up exactly
  * when pages are split. The same numbers drive the DOCX and PDF builders.
  */
-export function PaperBlock({ block, template, measuring }: { block: Block; template: Template; measuring?: boolean }) {
+export function PaperBlock({
+  block,
+  template,
+  measuring,
+  highlight,
+}: {
+  block: Block
+  template: Template
+  measuring?: boolean
+  /** Job keywords to mark on the paper, like a highlighter pen. */
+  highlight?: RegExp | null
+}) {
   const s = blockStyle(block.kind, template)
   const box: CSSProperties = { paddingTop: `${template.gapPt[block.gap]}pt`, paddingBottom: `${s.afterPt}pt` }
   const text: CSSProperties = {
@@ -24,7 +35,9 @@ export function PaperBlock({ block, template, measuring }: { block: Block; templ
         <span aria-hidden style={{ width: `${BULLET_INDENT_PT}pt`, flexShrink: 0 }}>
           {"•"}
         </span>
-        <span>{block.text}</span>
+        <span>
+          <Marked text={block.text} pattern={highlight} />
+        </span>
       </Item>
     )
   }
@@ -45,7 +58,33 @@ export function PaperBlock({ block, template, measuring }: { block: Block; templ
   }
   return (
     <div style={box}>
-      <p style={text}>{block.text}</p>
+      <p style={text}>
+        <Marked text={block.text} pattern={highlight} />
+      </p>
     </div>
   )
+}
+
+/** Wraps keyword matches in <mark>. Background only, so it never changes line breaks or measured height. */
+function Marked({ text, pattern }: { text: string; pattern?: RegExp | null }) {
+  if (!pattern) return text
+  const parts = text.split(pattern)
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <mark key={i} className="bg-mark text-paper-ink">
+        {part}
+      </mark>
+    ) : (
+      part
+    )
+  )
+}
+
+const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+
+/** One case-insensitive pattern for all terms, longest first, allowing simple plural and verb endings. */
+export function highlightPattern(terms: string[]): RegExp | null {
+  const cleaned = [...new Set(terms.map((t) => t.trim()).filter((t) => t.length > 1))].sort((a, b) => b.length - a.length)
+  if (cleaned.length === 0) return null
+  return new RegExp(String.raw`(?<![\p{L}\p{N}])((?:${cleaned.map(escape).join("|")})(?:s|es|ing|ed)?)(?![\p{L}\p{N}])`, "giu")
 }

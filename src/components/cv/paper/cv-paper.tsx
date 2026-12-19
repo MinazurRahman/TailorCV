@@ -6,12 +6,23 @@ import { buildDocument, type Block } from "@/lib/export/document"
 import { paginate } from "@/lib/export/paginate"
 import { PAPER, TEMPLATES, type Template } from "@/lib/export/templates"
 import type { Cv } from "@/lib/schema/cv"
-import { PaperBlock } from "./paper-block"
+import { highlightPattern, PaperBlock } from "./paper-block"
 
 const PX_PER_PT = 96 / 72
 
 /** The CV as real pages: measured off-screen at 100%, split with the export page-break rules, then drawn at `zoom`. */
-export function CvPaper({ cv, zoom, onPageCount }: { cv: Cv; zoom: number; onPageCount?: (pages: number) => void }) {
+export function CvPaper({
+  cv,
+  zoom,
+  onPageCount,
+  highlight,
+}: {
+  cv: Cv
+  zoom: number
+  onPageCount?: (pages: number) => void
+  highlight?: string[]
+}) {
+  const pattern = useMemo(() => highlightPattern(highlight ?? []), [highlight])
   const blocks = useMemo(() => buildDocument(cv), [cv])
   const template = TEMPLATES[cv.meta.templateId]
   const paper = PAPER[cv.meta.paperSize]
@@ -66,7 +77,7 @@ export function CvPaper({ cv, zoom, onPageCount }: { cv: Cv; zoom: number; onPag
                 {blocks.length === 0 ? (
                   <p className="pt-24 text-center font-sans text-body text-ink-muted">Your CV appears here as you fill it in.</p>
                 ) : (
-                  <PageBlocks blocks={indexes.map((i) => blocks[i])} template={template} />
+                  <PageBlocks blocks={indexes.map((i) => blocks[i])} template={template} highlight={pattern} />
                 )}
               </article>
               {pages.length > 1 && (
@@ -83,11 +94,11 @@ export function CvPaper({ cv, zoom, onPageCount }: { cv: Cv; zoom: number; onPag
 }
 
 /** Renders a page's blocks, wrapping runs of bullets in a real list. */
-function PageBlocks({ blocks, template }: { blocks: Block[]; template: Template }) {
+function PageBlocks({ blocks, template, highlight }: { blocks: Block[]; template: Template; highlight: RegExp | null }) {
   const out: React.ReactNode[] = []
   for (let i = 0; i < blocks.length; i++) {
     if (blocks[i].kind !== "bullet") {
-      out.push(<PaperBlock key={i} block={blocks[i]} template={template} />)
+      out.push(<PaperBlock key={i} block={blocks[i]} template={template} highlight={highlight} />)
       continue
     }
     const start = i
@@ -95,7 +106,7 @@ function PageBlocks({ blocks, template }: { blocks: Block[]; template: Template 
     out.push(
       <ul key={start} className="m-0 list-none p-0">
         {blocks.slice(start, i + 1).map((b, j) => (
-          <PaperBlock key={j} block={b} template={template} />
+          <PaperBlock key={j} block={b} template={template} highlight={highlight} />
         ))}
       </ul>
     )

@@ -116,6 +116,19 @@
   --shadow-paper: var(--shadow-paper);
 }
 
+/* The one motion in the review step: a single fade of --success-soft when a change is accepted (design.md 6). */
+@theme {
+  --animate-accept-flash: accept-flash 300ms ease-out;
+  @keyframes accept-flash {
+    from {
+      background-color: var(--success-soft);
+    }
+    to {
+      background-color: transparent;
+    }
+  }
+}
+
 @layer base {
   * {
     @apply border-line;

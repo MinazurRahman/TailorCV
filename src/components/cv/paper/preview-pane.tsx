@@ -22,7 +22,17 @@ const paperItems = PAPER_SIZES.map((id) => ({ value: id, label: PAPER[id].label 
  * Toolbar plus scrollable desk with the paper. Zoom starts at "fit to width" but not below 75%,
  * so on a phone the sheet scrolls sideways inside this pane instead of shrinking to unreadable.
  */
-export function PreviewPane({ cv, controls, onPageCount }: { cv: Cv; controls?: boolean; onPageCount?: (n: number) => void }) {
+export function PreviewPane({
+  cv,
+  controls,
+  onPageCount,
+  highlight,
+}: {
+  cv: Cv
+  controls?: boolean
+  onPageCount?: (n: number) => void
+  highlight?: string[]
+}) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState(1)
   const [zoom, setZoom] = useState<number | null>(null)
@@ -97,7 +107,7 @@ export function PreviewPane({ cv, controls, onPageCount }: { cv: Cv; controls?: 
         )}
       </div>
       <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-auto bg-canvas p-6">
-        <CvPaper cv={cv} zoom={scale} onPageCount={handlePageCount} />
+        <CvPaper cv={cv} zoom={scale} onPageCount={handlePageCount} highlight={highlight} />
       </div>
     </div>
   )

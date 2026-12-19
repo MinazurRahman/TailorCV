@@ -45,6 +45,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # The AI flows need Redis in production builds, so they run against the dev server
+      # (in-memory limiter, mock AI, Turnstile test keys) before the production-build run.
+      - run: npx playwright test e2e/tailor.spec.ts
+        env:
+          AI_PROVIDER: mock
       # Runs against a production build so the real CSP is tested. Only dummy values here:
       # Cloudflare's published always-pass Turnstile test keys and a per-run random session secret.
       - run: echo "SESSION_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"

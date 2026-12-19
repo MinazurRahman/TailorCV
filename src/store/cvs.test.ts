@@ -52,7 +52,7 @@ describe("cv store", () => {
     const snapshot = store().cvs[id]
     store().deleteCv(id)
     expect(store().cvs[id]).toBeUndefined()
-    store().restoreCv(snapshot)
+    store().putCv(snapshot)
     expect(store().cvs[id]).toEqual(snapshot)
   })
 

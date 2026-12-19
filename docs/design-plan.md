@@ -297,3 +297,69 @@ Default zoom fits the sheet to the pane, never below 50%; at phone width the pan
 | "Download ↓" with an arrow icon | Arrows appended to buttons are banned | "Download DOCX". The label names the format and changes with the choice. |
 | Template thumbnails as mini rendered CVs | Three near-identical small images add little; the real preview is right beside it | Radio rows with a short description. Choosing one updates the full-size preview at once. |
 | Drop shadow under the toolbar | Panels sit flat | Toolbar has a bottom border only |
+
+## Phase 5: Tailor flow
+
+The same workspace frame as the editor: a header with the h1, a stepper row, then a 45/55 split. The right side always shows the match panel above the paper. Keyword matches on the paper use the `--mark` highlighter, the one bold element.
+
+### Step 1: Job description
+
+```
+ Tailor a CV
+ (1) Job description ── (2) Review changes ── (3) Export
++--------------------------------------------+------------------------------------+
+| CV to tailor   [Main CV            v]      | Match  42   [====------]           |
+| Job description                            | ✓ Figma  ✓ Prototyping             |
+| [ large textarea .......................]  | ! Jira   ! SQL     (missing)       |
+| [ ....................................... ]| How this is calculated ▸           |
+| 3,210 of 15,000 characters                 |------------------------------------|
+| Job title (optional)  Company (optional)   |   paper with ==Figma== marks       |
+| [Analyze job description]                  |                                    |
+|--------------------------------------------|                                    |
+| Requirements (after analysis)              |                                    |
+|  Required skills  [Figma ×][SQL ×] [+ add] |                                    |
+|  Preferred skills [Jira ×]                 |                                    |
+|  Responsibilities: plain list              |                                    |
+|  Seniority: Senior                         |                                    |
+| Missing keywords                           |                                    |
+|  [ ] I have this: SQL                      |                                    |
+|      Add this only if it is true for you.  |                                    |
+| [Suggest changes]                          |                                    |
++--------------------------------------------+------------------------------------+
+While waiting: a progress list (Analyzing the job / Matching your experience / Rewriting sections) with the current step marked in words, aria-live.
+```
+
+### Step 2: Review changes
+
+```
++--------------------------------------------+------------------------------------+
+| 3 accepted, 1 rejected, 7 to review        | Match 42 → 61  [======----]        |
+| [Accept all]  (flagged changes excluded)    |------------------------------------|
+|--------------------------------------------|   paper updates as changes are     |
+| Experience › Designer, Acme › bullet 2     |   accepted                         |
+| Before               | After               |                                    |
+| ~~Made~~ designs     | ++Created++ designs |                                    |
+| Starts with a stronger verb.               |                                    |
+| Suggested rewrite. Check it matches your real experience.                       |
+| [Accept change] [Edit] [Reject]            |                                    |
+|--------------------------------------------|                                    |
+| ! Flagged: Adds "25%", which isn't in your CV.                                  |
+|   ... Accept only after checking           |                                    |
+|--------------------------------------------|                                    |
+| [Save tailored CV]                         |                                    |
++--------------------------------------------+------------------------------------+
+```
+
+### Step 3: Export
+The Phase 3 export panel and preview for the new tailored CV, plus a link to open it in the editor.
+
+### Review against the brief
+
+| First pass | Problem | Change |
+|---|---|---|
+| Match score as a circular gauge with a big percentage | design.md bans donut charts and gauges | A plain 20px number with a 4px bar; before → after as text |
+| Coloured left border on each change row to show status | Status by colour alone, and a decorative stripe | Status is a word with an icon ("Accepted", "Rejected", "Flagged") plus the row's button state |
+| Green/red text for added/removed words | Colour alone | Removed words are struck through on `--danger-soft`; added words are underlined on `--success-soft` with a visually hidden "added" / "removed" |
+| A sparkle icon on "Suggest changes" | Sparkle icons used as decoration are banned | Plain label |
+| Tags for responsibilities | Long sentences in chips are unreadable | Responsibilities are a plain bulleted list; only short terms are tags |
+| A confetti or success animation when the CV is saved | No celebratory motion | One toast: "Tailored CV saved" |

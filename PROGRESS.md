@@ -39,9 +39,18 @@
     - A production build runs with zero console or CSP errors, including PDF/DOCX export.
   - **Not done:** a real AI provider call, blocked by the open question below.
 
+- **Phase 5: Tailor flow.**
+  - **Steps:** `/tailor` has a three-step stepper (Job description, Review changes, Export), with the match panel and a keyword-highlighted paper preview beside every step.
+  - **Job step:** pick a CV, paste the job, analyze, and edit the required and preferred skills. Missing keywords can be ticked "I have this"; only those are sent as `confirmedExtraSkills`.
+  - **Match score:** deterministic, in `src/lib/match/score.ts` (normalisation, light stemming, synonyms such as JS/JavaScript and ML, required skills weighted ×2), shown before and after.
+  - **Review step:** a word-level diff (struck-through removals, underlined additions, both announced to screen readers). Accept, Edit, Reject and Undo per change; Accept all skips flagged changes; the preview updates live.
+  - **Saving:** the result is saved as a **new** CV with `targetJob` (title, company, match, source id). The original is never changed, and My CVs shows the score.
+  - **AI calls:** the bot check appears only when the server asks for it, and a 429 shows a live countdown and disables the button.
+  - **Tests:** e2e covers the full flow (accept, edit, reject; rejected and unreviewed changes absent from the export; original intact; score rises) and the rate-limit countdown.
+
 ## Current phase
 
-Waiting for review of Phase 4, and an answer on the AI provider (open questions).
+Waiting for review of Phase 5, and an answer on the AI provider (open questions).
 
 ## Decisions
 
@@ -91,6 +100,13 @@ Waiting for review of Phase 4, and an answer on the AI provider (open questions)
 | Rate-limit keys are HMAC hashes; IP comes from Vercel's `x-real-ip` | Redis never holds raw IPs or session ids. Off Vercel, all requests share one key. |
 | Phase 4 builds the server side and reusable client pieces (`TurnstileCheck`, `postJson`) | No AI screen exists yet. Phase 5 wires them in, including the 429 countdown UI. |
 | E2E can run against a production build (`E2E_PROD=1`), and CI does | Dev tooling injects un-nonced styles and scripts, so CSP correctness is only meaningful in production. |
+| The tailoring session is saved in this browser (`tailorcv:tailor`) | A reload shouldn't throw away a job analysis or a set of suggestions, since each costs an AI call. It holds the job text and decisions, never sent anywhere except to the AI routes. |
+| Saving again from the review step updates the same tailored CV | Avoids a pile of near-identical copies when someone changes a decision after saving. |
+| Edited suggestions are trusted as the user's own words and not re-flagged | The person is the author of their CV; flags exist to catch the model adding facts. |
+| The mock may add only skills the user confirmed, into the first skill group | Mirrors the real rule, and lets the e2e test prove the score rises only from confirmed facts. |
+| "Analyzing" (US spelling) in the progress list | design.md uses both "Analyze job description" and "Analysing the job". I matched the button's spelling so one flow uses one spelling. |
+| Tailor e2e runs against the dev server; production-build e2e skips it | Production refuses AI routes without Redis, and CI has no Redis. The dev run uses the in-memory limiter, the mock AI and Turnstile test keys, so no real services are touched. |
+| Removed decoration: connector lines between stepper steps | The numbers and order already show the sequence. |
 | GitHub secret scanning: the repository is public, so scanning and push protection are on by default at no cost | Confirm under Settings → Code security. The pre-commit hook and CI gitleaks cover local and CI. |
 
 ## Open questions
