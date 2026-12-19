@@ -11,7 +11,7 @@ const stubMemoryStorage = () =>
   })
 stubMemoryStorage()
 
-const { useCvStore, sanitizePersisted, STORAGE_KEY } = await import("./cvs")
+const { useCvStore, sanitizePersisted, migratePersisted, STORAGE_KEY } = await import("./cvs")
 const store = () => useCvStore.getState()
 
 beforeEach(() => {
@@ -80,5 +80,16 @@ describe("sanitizePersisted", () => {
   it("handles missing or garbage state", () => {
     expect(sanitizePersisted(null)).toEqual({ cvs: {}, unreadable: [] })
     expect(sanitizePersisted({ cvs: "nope" })).toEqual({ cvs: {}, unreadable: [] })
+  })
+})
+
+describe("migratePersisted", () => {
+  it("adds paperSize to version 1 CVs so they pass the current schema", () => {
+    const v1 = emptyCv("Old", "2026-01-01T00:00:00.000Z") as { meta: Record<string, unknown> }
+    delete v1.meta.paperSize
+    const migrated = migratePersisted({ cvs: { [v1.meta.id as string]: v1 } }, 1)
+    const { cvs, unreadable } = sanitizePersisted(migrated)
+    expect(unreadable).toEqual([])
+    expect(Object.values(cvs)[0].meta.paperSize).toBe("a4")
   })
 })

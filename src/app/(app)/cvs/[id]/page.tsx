@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
-import { CvWorkspace, WorkspaceSkeleton } from "@/components/cv/editor/workspace"
+import { CvWorkspace } from "@/components/cv/editor/workspace"
+import { WorkspaceSkeleton } from "@/components/cv/workspace-frame"
 
 export const metadata: Metadata = { title: "Edit CV" }
 

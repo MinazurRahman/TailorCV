@@ -4,6 +4,9 @@ import { z } from "zod"
 // cvIssues() reports what the user still needs to fix.
 
 export const TEMPLATE_IDS = ["classic", "compact", "spacious"] as const
+export const PAPER_SIZES = ["a4", "letter"] as const
+export type TemplateId = (typeof TEMPLATE_IDS)[number]
+export type PaperSize = (typeof PAPER_SIZES)[number]
 
 const id = z.string().min(1).max(64)
 const text = (max: number) => z.string().max(max)
@@ -63,6 +66,7 @@ export const metaSchema = z.object({
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   templateId: z.enum(TEMPLATE_IDS),
+  paperSize: z.enum(PAPER_SIZES),
   targetJob: z.object({ title: text(160), company: text(120).optional() }).optional(),
 })
 
@@ -88,9 +92,14 @@ export type Project = z.infer<typeof projectSchema>
 
 export const newId = () => crypto.randomUUID()
 
-export function emptyCv(name = "Untitled CV", now = new Date().toISOString()): Cv {
+/** US Letter for the countries that use it, A4 everywhere else. */
+export function defaultPaperSize(locale: string): PaperSize {
+  return /-(US|CA|MX|PH|CL|CO|VE|GT|CR|PA|DO|PR|SV|NI)$/i.test(locale) ? "letter" : "a4"
+}
+
+export function emptyCv(name = "Untitled CV", now = new Date().toISOString(), paperSize: PaperSize = "a4"): Cv {
   return {
-    meta: { id: newId(), name, createdAt: now, updatedAt: now, templateId: "classic" },
+    meta: { id: newId(), name, createdAt: now, updatedAt: now, templateId: "classic", paperSize },
     basics: { name: "", headline: "", email: "", phone: "", location: "", links: [] },
     summary: "",
     experience: [],

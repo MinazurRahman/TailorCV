@@ -2,19 +2,20 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
+// Each variant sets its own border colour, so classes are correct with or without cn().
 // Heights per design.md: 36px default, 32px compact, 44px on touch devices.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control border border-transparent text-body font-medium whitespace-nowrap transition-colors duration-120 select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control border text-body font-medium whitespace-nowrap transition-colors duration-120 select-none disabled:pointer-events-none disabled:opacity-50 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-on-primary hover:bg-primary-hover",
+        primary: "border-transparent bg-primary text-on-primary hover:bg-primary-hover",
         secondary:
           "border-line-strong bg-surface text-ink hover:bg-surface-sunken aria-expanded:bg-surface-sunken",
         ghost:
-          "text-ink hover:bg-surface-sunken aria-expanded:bg-surface-sunken",
-        danger: "bg-danger text-on-primary hover:opacity-90",
-        link: "h-auto! px-0! text-primary underline-offset-4 hover:underline",
+          "border-transparent text-ink hover:bg-surface-sunken aria-expanded:bg-surface-sunken",
+        danger: "border-transparent bg-danger text-on-primary hover:opacity-90",
+        link: "h-auto! border-transparent px-0! text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-3.5 pointer-coarse:h-11",

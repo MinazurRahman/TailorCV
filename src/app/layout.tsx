@@ -7,7 +7,12 @@ import "./globals.css"
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] })
 
 // Arimo is metric-compatible with Arial, so the on-screen paper matches the exported file.
-const arimo = Arimo({ variable: "--font-arimo", subsets: ["latin"] })
+// Subsets match the embedded PDF font's coverage so names in other alphabets preview correctly.
+const arimo = Arimo({
+  variable: "--font-arimo",
+  subsets: ["latin", "latin-ext", "cyrillic", "cyrillic-ext", "greek", "vietnamese", "hebrew"],
+  weight: ["400", "700"],
+})
 
 export const metadata: Metadata = {
   title: { default: "TailorCV", template: "%s | TailorCV" },

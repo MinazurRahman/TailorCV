@@ -41,7 +41,7 @@ test("the menu replaces the sidebar on small screens", async ({ page }, info) =>
 
 test("no horizontal scroll at 360px", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
-  for (const path of ["/", "/cvs", "/cvs/example", "/design-check"]) {
+  for (const path of ["/", "/cvs", "/cvs/example", "/cvs/example/export", "/design-check"]) {
     await page.goto(path)
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
     expect(overflow, path).toBeLessThanOrEqual(0)

@@ -243,3 +243,57 @@ Row menu: Open, Rename (inline, in the row), Duplicate, Delete (confirm dialog, 
 | Custom date picker popover | Heavy for picking a month | Two native selects (month, year). They're keyboard-friendly, native on phones, and the month is optional for year-only dates. |
 | Toast "Saved!" after every keystroke | Noisy, and the work is already saved | A quiet "Saved" status with a check icon in the header. It changes to a danger message only if the browser refuses to store data. |
 | Character counters under every field | Decoration with no decision attached | Removed. Length guidance moves to the Phase 3 ATS check. |
+
+## Phase 3: Paper preview and export
+
+### Preview pane (right side of the workspace)
+
+```
++------------------------------------------------------------------+
+| [-] 90% [+]        Template [Classic v]   Paper [A4 v]    2 pages |  <- surface toolbar, bottom border
++------------------------------------------------------------------+
+|  canvas                                                          |
+|        +------------------------------+                          |
+|        | Jane Doe                     |  white sheet, 2px radius,|
+|        | jane@... | Leeds, UK         |  paper shadow, real page |
+|        | Experience                   |  size in pt, Arimo       |
+|        | ---------------------------- |                          |
+|        +------------------------------+                          |
+|                 Page 1 of 2                                      |
+|        +------------------------------+                          |
+|        | ...                          |                          |
++------------------------------------------------------------------+
+Default zoom fits the sheet to the pane, never below 50%; at phone width the pane scrolls sideways inside itself.
+```
+
+### Export page `/cvs/[id]/export`
+
+```
+ Export Main CV                                     [Back to editor]
++---------------------------------+--------------------------------+
+| Template                         | preview pane (zoom only)       |
+|  (o) Classic   Balanced spacing  |                                |
+|  ( ) Compact   Tighter spacing   |                                |
+|  ( ) Spacious  Generous spacing  |                                |
+| Paper size  (o) A4  ( ) Letter   |                                |
+| File type                        |                                |
+|  (o) DOCX       Best for most... |                                |
+|  ( ) PDF        Layout stays...  |                                |
+|  ( ) Plain text For pasting...   |                                |
+| ATS check          6 of 7 passed |                                |
+|  [check] Single-column layout    |                                |
+|  [!] Contact details             |                                |
+|      Add a phone number in ...   |                                |
+| [ Download DOCX ]                |                                |
++---------------------------------+--------------------------------+
+```
+
+### Review against the brief
+
+| First pass | Problem | Change |
+|---|---|---|
+| An "ATS score 86/100" as a large number above the checks | Invented precision, a big-number hero stat, and it implies a guarantee | No score. The list says how many checks passed and what to fix, in words. |
+| File type cards with Word and PDF logo icons | Logo decoration, plus third-party marks | Plain radio rows with a one-line purpose for each format |
+| "Download ↓" with an arrow icon | Arrows appended to buttons are banned | "Download DOCX". The label names the format and changes with the choice. |
+| Template thumbnails as mini rendered CVs | Three near-identical small images add little; the real preview is right beside it | Radio rows with a short description. Choosing one updates the full-size preview at once. |
+| Drop shadow under the toolbar | Panels sit flat | Toolbar has a bottom border only |

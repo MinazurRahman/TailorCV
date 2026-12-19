@@ -3,11 +3,11 @@
 import { useSyncExternalStore } from "react"
 import { create } from "zustand"
 import { createJSONStorage, persist, type StateStorage } from "zustand/middleware"
-import { cvSchema, emptyCv, newId, type Cv } from "@/lib/schema/cv"
+import { cvSchema, defaultPaperSize, emptyCv, newId, type Cv } from "@/lib/schema/cv"
 
 export const STORAGE_KEY = "tailorcv:cvs"
 const QUARANTINE_KEY = "tailorcv:unreadable"
-const VERSION = 1
+const VERSION = 2
 
 type CvState = {
   cvs: Record<string, Cv>
@@ -55,6 +55,16 @@ export function sanitizePersisted(raw: unknown): { cvs: Record<string, Cv>; unre
   return { cvs, unreadable }
 }
 
+/** Upgrades stored data one version at a time. Anything still invalid afterwards is quarantined by merge. */
+export function migratePersisted(persisted: unknown, version: number) {
+  const state = (persisted ?? {}) as { cvs?: Record<string, { meta?: Record<string, unknown> }> }
+  if (version < 2) {
+    // v2 added meta.paperSize.
+    for (const cv of Object.values(state.cvs ?? {})) if (cv?.meta) cv.meta.paperSize ??= "a4"
+  }
+  return state as { cvs: Record<string, Cv> }
+}
+
 const touch = (cv: Cv): Cv => ({ ...cv, meta: { ...cv.meta, updatedAt: new Date().toISOString() } })
 
 export const useCvStore = create<CvState>()(
@@ -63,7 +73,7 @@ export const useCvStore = create<CvState>()(
       cvs: {},
       saveFailed: false,
       createCv: (name) => {
-        const cv = emptyCv(name)
+        const cv = emptyCv(name, undefined, defaultPaperSize(typeof navigator === "undefined" ? "" : navigator.language))
         set((s) => ({ cvs: { ...s.cvs, [cv.meta.id]: cv } }))
         return cv.meta.id
       },
@@ -95,8 +105,7 @@ export const useCvStore = create<CvState>()(
       version: VERSION,
       storage: createJSONStorage(() => safeLocalStorage),
       partialize: (s) => ({ cvs: s.cvs }),
-      // Version 1 is the first schema; later versions add their upgrade steps here.
-      migrate: (persisted) => persisted as { cvs: Record<string, Cv> },
+      migrate: migratePersisted,
       merge: (persisted, current) => {
         const { cvs, unreadable } = sanitizePersisted(persisted)
         if (unreadable.length) {
