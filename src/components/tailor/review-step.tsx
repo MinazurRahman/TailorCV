@@ -3,7 +3,7 @@
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { applyChanges } from "@/lib/ai/changes"
-import type { ReviewedChange } from "@/lib/ai/schemas"
+import { roleLabel, type ReviewedChange } from "@/lib/ai/schemas"
 import { matchCv } from "@/lib/match/score"
 import { newId, type Cv } from "@/lib/schema/cv"
 import { useCvStore } from "@/store/cvs"
@@ -41,7 +41,7 @@ export function ReviewStep({ source, changes }: { source: Cv; changes: ReviewedC
       meta: {
         ...tailored.meta,
         id: existing?.meta.id ?? newId(),
-        name: existing?.meta.name ?? `${source.meta.name} for ${company ? `${title}, ${company}` : title}`.slice(0, 120),
+        name: existing?.meta.name ?? `${source.meta.name} for ${roleLabel(title, company)}`.slice(0, 120),
         createdAt: existing?.meta.createdAt ?? now,
         updatedAt: now,
         targetJob: { title: title.slice(0, 160), company: company?.slice(0, 120), match: matchCv(tailored, analysis).score ?? undefined, sourceCvId: source.meta.id },

@@ -46,7 +46,8 @@ export function normalizeTokens(text: string): string[] {
   return (t.match(/[\p{L}\p{N}][\p{L}\p{N}+#]*/gu) ?? []).map(stem)
 }
 
-function containsPhrase(haystack: string[], needle: string[]) {
+/** True when the needle's tokens appear in the haystack in order and next to each other. */
+export function containsPhrase(haystack: string[], needle: string[]) {
   if (needle.length === 0) return false
   outer: for (let i = 0; i <= haystack.length - needle.length; i++) {
     for (let j = 0; j < needle.length; j++) if (haystack[i + j] !== needle[j]) continue outer

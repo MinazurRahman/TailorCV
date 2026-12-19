@@ -3,7 +3,7 @@ import type { JobAnalysis } from "../schemas"
 import { DATA_NOT_INSTRUCTIONS, JSON_ONLY, wrapData } from "./shared"
 
 export const TAILOR_PROMPT = {
-  version: "tailor/1",
+  version: "tailor/2",
   system: (jsonSchema: string) =>
     [
       "You suggest edits that tailor a person's CV to one job. A person reviews every suggestion before it is used.",
@@ -11,6 +11,8 @@ export const TAILOR_PROMPT = {
       "The most important rule: never fabricate. You may only reorder, rephrase, condense and emphasise facts that are already in the CV.",
       "- Never invent or add employers, job titles, dates, qualifications, certifications, skills, tools, numbers, percentages, money amounts or achievements.",
       "- Keep every fact and number exactly as written in the CV.",
+      '- Never raise the level of involvement or seniority. If the CV says "worked on" or "helped", do not write "led", "owned", "managed" or "spearheaded". Do not add "senior", "expert" or similar unless the CV says it.',
+      '- Never add results, impact or outcomes the CV does not state, such as "delivering actionable insights" or "improving efficiency".',
       "- Use a keyword from the job only where the CV already shows it, or where it is in <confirmed_skills>.",
       "- Lead with what is most relevant to the job: reorder bullets within an entry and items within a skill group.",
       "- Bullets are one or two lines and start with a strong verb. The summary is three or four sentences.",

@@ -48,9 +48,16 @@
   - **AI calls:** the bot check appears only when the server asks for it, and a 429 shows a live countdown and disables the button.
   - **Tests:** e2e covers the full flow (accept, edit, reject; rejected and unreviewed changes absent from the export; original intact; score rises) and the rate-limit countdown.
 
+- **AI provider: Groq (2026-12-19).**
+  - **Setup:** `AI_PROVIDER=groq`, with the key in `.env.local` (git-ignored). The default model is now `openai/gpt-oss-120b`; `llama-3.3-70b-versatile` no longer exists on Groq.
+  - **Verified end to end:** real Turnstile, Upstash limits and Groq. Analysis takes about 3 s, and so do the suggestions.
+  - **Testing with real output found two gaps in the no-fabrication check, both fixed with regression tests:**
+    1. A job term in another form ("a design system" for "design systems") wasn't flagged. Job terms are now matched after normalisation.
+    2. Rewrites that raised involvement or seniority ("Worked on" → "Led", "Senior-level") weren't flagged. The validator now flags responsibility and seniority words the original didn't use, and the tailor prompt (v2) forbids raising involvement or adding unstated results.
+
 ## Current phase
 
-Waiting for review of Phase 5, and an answer on the AI provider (open questions).
+Waiting for review of Phase 5 and the provider change, before starting Phase 6.
 
 ## Decisions
 
@@ -107,9 +114,12 @@ Waiting for review of Phase 5, and an answer on the AI provider (open questions)
 | "Analyzing" (US spelling) in the progress list | design.md uses both "Analyze job description" and "Analysing the job". I matched the button's spelling so one flow uses one spelling. |
 | Tailor e2e runs against the dev server; production-build e2e skips it | Production refuses AI routes without Redis, and CI has no Redis. The dev run uses the in-memory limiter, the mock AI and Turnstile test keys, so no real services are touched. |
 | Removed decoration: connector lines between stepper steps | The numbers and order already show the sequence. |
+| Groq default model `openai/gpt-oss-120b` (overridable with `GROQ_MODEL`) | The strongest general model available to the key, with JSON mode and a 131k context. Free tier. |
+| No-fabrication matching uses the same normalisation as the match score | One definition of "the same term" across scoring and flagging. |
 | GitHub secret scanning: the repository is public, so scanning and push protection are on by default at no cost | Confirm under Settings → Code security. The pre-commit hook and CI gitleaks cover local and CI. |
 
 ## Open questions
 
-- **AI provider (blocking real AI calls).** The Gemini key works, but Google answers "The Gemini API free tier is not available for this project" and asks for billing. That breaks the free-tooling rule. Options: (a) a free Groq key, which the adapter already supports (`AI_PROVIDER=groq`); (b) a free OpenRouter key with a `:free` model; (c) a new Gemini key from a Google AI Studio project where the free tier is available. Until then, the app runs on the mock provider.
+- The Groq and Gemini keys were pasted into chat. Consider rotating both in their consoles and updating `.env.local` (see `docs/runbook.md`).
+- Known limit of the heuristics: subtle verb upgrades that aren't on the responsibility list (for example "helped with" → "conducted") aren't flagged. Every change still needs the person's explicit decision, and the review screen says so.
 - The Turnstile widget currently allows `localhost` only. The Vercel domain gets added at deploy (Phase 8).

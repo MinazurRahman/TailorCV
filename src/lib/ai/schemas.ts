@@ -23,6 +23,13 @@ export const jobAnalysisSchema = z.strictObject({
 })
 export type JobAnalysis = z.infer<typeof jobAnalysisSchema>
 
+/** "Product designer at Northwind", without repeating a company the title already names. */
+export function roleLabel(title: string, company?: string) {
+  const t = title.trim()
+  const c = company?.trim()
+  return c && !t.toLowerCase().includes(c.toLowerCase()) ? `${t} at ${c}` : t
+}
+
 // ---- Inputs ----
 
 export const sessionInputSchema = z.strictObject({ token: z.string().min(1).max(2048) })

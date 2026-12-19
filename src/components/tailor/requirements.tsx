@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import type { JobAnalysis } from "@/lib/ai/schemas"
+import { roleLabel, type JobAnalysis } from "@/lib/ai/schemas"
 import type { KeywordResult } from "@/lib/match/score"
 
 const SENIORITY_LABEL: Record<JobAnalysis["seniority"], string> = {
@@ -27,10 +27,7 @@ export function Requirements({ analysis, onChange }: { analysis: JobAnalysis; on
           Requirements
         </h2>
         {analysis.title && (
-          <p className="text-body text-ink">
-            {analysis.title}
-            {analysis.company ? ` at ${analysis.company}` : ""}
-          </p>
+          <p className="text-body text-ink">{roleLabel(analysis.title, analysis.company)}</p>
         )}
         <p className="text-small text-ink-muted">Remove anything that was picked up by mistake, or add a skill the job mentions.</p>
       </div>

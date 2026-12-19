@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { fullCv } from "@/test/fixtures"
+import { roleLabel } from "@/lib/ai/schemas"
 import { diffWords } from "./diff"
 import { jobKeywords, matchCv, normalizeTokens } from "./score"
 
@@ -43,6 +44,14 @@ describe("matchCv", () => {
 
   it("ignores duplicate keywords that normalize the same way", () => {
     expect(jobKeywords(job(["JavaScript", "JS", "javascript "]))).toHaveLength(1)
+  })
+})
+
+describe("roleLabel", () => {
+  it("adds the company unless the title already names it", () => {
+    expect(roleLabel("Product designer", "Northwind")).toBe("Product designer at Northwind")
+    expect(roleLabel("Senior Product Designer, Northwind Health", "Northwind Health")).toBe("Senior Product Designer, Northwind Health")
+    expect(roleLabel("Designer")).toBe("Designer")
   })
 })
 

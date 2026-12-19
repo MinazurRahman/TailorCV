@@ -95,6 +95,43 @@ describe("reviewChanges (no-fabrication check)", () => {
     expect(changes[0].flags.join(" ")).toMatch(/kubernetes/i)
   })
 
+  // Found with a real model: the job asked for "design systems"; the rewrite claimed "a design system".
+  it("flags a job term in another grammatical form", () => {
+    const withSystems = { ...job, requiredSkills: [...job.requiredSkills, "design systems"] }
+    const { changes } = reviewChanges(
+      cv,
+      [{ path: bullet(0), after: "Led the onboarding redesign, establishing a design system for the team", reason: "", keywordsUsed: [] }],
+      withSystems,
+      []
+    )
+    expect(changes[0].flags).toContain('Adds "design systems" from the job description. Add it only if it is true for you.')
+  })
+
+  // Found with a real model: "Worked on" became "Led", and the summary gained "Senior-level".
+  it("flags a rewrite that raises the level of responsibility or seniority", () => {
+    const withWeakVerb = fullCv()
+    withWeakVerb.experience[0].bullets[0].text = "Worked on the onboarding redesign with engineering"
+    const path = `experience.${withWeakVerb.experience[0].id}.bullets.${withWeakVerb.experience[0].bullets[0].id}`
+    const led = reviewChanges(withWeakVerb, [{ path, after: "Led the onboarding redesign with engineering", reason: "", keywordsUsed: [] }], job, [])
+    expect(led.changes[0].flags).toContain('Says "led", which the original doesn\'t. Check it matches your real role and responsibility.')
+    const senior = reviewChanges(cv, [{ path: "summary", after: "Senior-level designer with eight years of experience.", reason: "", keywordsUsed: [] }], job, [])
+    expect(senior.changes[0].suspicious).toBe(true)
+  })
+
+  it("does not flag responsibility words the original already used", () => {
+    // fullCv's first bullet already says "Led the onboarding redesign".
+    const { changes } = reviewChanges(cv, [{ path: bullet(0), after: "Led the onboarding redesign end to end", reason: "", keywordsUsed: [] }], job, [])
+    expect(changes[0].suspicious).toBe(false)
+  })
+
+  it("does not flag a faithful rewrite that spells out a number from the CV", () => {
+    const withCount = fullCv()
+    withCount.experience[0].bullets[2].text = "Ran weekly user research with 6 customers"
+    const path = `experience.${withCount.experience[0].id}.bullets.${withCount.experience[0].bullets[2].id}`
+    const { changes } = reviewChanges(withCount, [{ path, after: "Ran weekly user research sessions with six customers", reason: "", keywordsUsed: [] }], job, [])
+    expect(changes[0].suspicious).toBe(false)
+  })
+
   it("flags a new named entity, such as an employer", () => {
     const { changes } = reviewChanges(cv, [{ path: "summary", after: "Designer with eight years of experience, including at Microsoft.", reason: "", keywordsUsed: [] }], job, [])
     expect(changes[0].flags).toContain('Mentions "Microsoft", which isn\'t in your CV.')

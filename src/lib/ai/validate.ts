@@ -1,3 +1,4 @@
+import { containsPhrase, normalizeTokens } from "@/lib/match/score"
 import { formatDateRange, type Cv } from "@/lib/schema/cv"
 import { ApiError } from "@/lib/security/errors"
 import { FACT_PATH, resolveTarget } from "./changes"
@@ -11,7 +12,8 @@ const lower = (s: string) => s.toLowerCase()
 const TOKEN = /[\p{L}\p{N}][\p{L}\p{N}+#.]*[\p{L}\p{N}+#]|[\p{L}\p{N}]/gu
 const NUMBER = /\d+(?:[.,]\d+)*/g
 
-type Corpus = { text: string; tokens: Set<string>; numbers: Set<string> }
+/** The source CV as raw text, raw tokens, numbers, and normalised tokens (stemmed, synonyms applied). */
+type Corpus = { text: string; tokens: Set<string>; numbers: Set<string>; norm: string[] }
 
 function corpusOf(cv: Cv, confirmedExtraSkills: string[]): Corpus {
   const strings = [
@@ -30,17 +32,38 @@ function corpusOf(cv: Cv, confirmedExtraSkills: string[]): Corpus {
     text,
     tokens: new Set(text.match(TOKEN) ?? []),
     numbers: new Set((text.match(NUMBER) ?? []).map((n) => n.replace(/,/g, ""))),
+    norm: normalizeTokens(text),
   }
 }
 
+/** In the CV as written, or in another form ("design system" for "design systems", "JS" for "JavaScript"). */
 const known = (term: string, corpus: Corpus) => {
   const t = lower(term.trim())
-  return t.includes(" ") ? corpus.text.includes(t) : corpus.tokens.has(t) || corpus.tokens.has(t.replace(/[.,;:]+$/, ""))
+  const literal = t.includes(" ") ? corpus.text.includes(t) : corpus.tokens.has(t) || corpus.tokens.has(t.replace(/[.,;:]+$/, ""))
+  return literal || containsPhrase(corpus.norm, normalizeTokens(t))
+}
+
+// Words that raise the level of responsibility or seniority. A rewrite may keep them, never introduce them:
+// "Worked on the redesign" must not become "Led the redesign". Found with a real model.
+const ESCALATION = [
+  "led", "lead", "leading", "head", "headed", "owned", "own", "ownership", "managed", "manager", "directed", "director",
+  "spearheaded", "championed", "pioneered", "architected", "oversaw", "supervised", "mentored", "senior", "principal",
+  "expert", "chief",
+]
+const ESCALATION_STEMS = new Set(ESCALATION.flatMap((w) => normalizeTokens(w)))
+
+/** Responsibility or seniority words in the rewrite that the original text doesn't contain. */
+export function escalations(before: string, after: string): string[] {
+  const had = new Set(normalizeTokens(before))
+  const words = after.match(/[\p{L}]+/gu) ?? []
+  return [...new Set(words.filter((w) => normalizeTokens(w).some((s) => ESCALATION_STEMS.has(s) && !had.has(s))).map((w) => w.toLowerCase()))]
 }
 
 /** Plain-language reasons a piece of proposed text adds something the CV doesn't contain. */
-export function newFacts(after: string, corpus: Corpus, jobTerms: string[]): string[] {
+export function newFacts(after: string, corpus: Corpus, jobTerms: string[], before = ""): string[] {
   const flags = new Set<string>()
+  for (const word of escalations(before, after))
+    flags.add(`Says "${word}", which the original doesn't. Check it matches your real role and responsibility.`)
   for (const raw of after.match(/(?:[$€£¥₹]\s?)?\d+(?:[.,]\d+)*\s?(?:%|percent\b|k\b|m\b|bn\b|x\b)?/gi) ?? []) {
     const core = (raw.match(NUMBER) ?? [""])[0].replace(/,/g, "")
     if (core && !corpus.numbers.has(core)) flags.add(`Adds "${raw.trim()}", which isn't in your CV.`)
@@ -53,9 +76,11 @@ export function newFacts(after: string, corpus: Corpus, jobTerms: string[]): str
       if (/^\p{Lu}/u.test(w) && w.length > 1 && !known(w, corpus)) flags.add(`Mentions "${w}", which isn't in your CV.`)
     })
   }
+  // Job terms are matched after normalisation, so "a design system" still counts as "design systems".
+  const afterNorm = normalizeTokens(after)
   for (const term of jobTerms) {
-    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu")
-    if (pattern.test(after) && !known(term, corpus)) flags.add(`Adds "${term}" from the job description. Add it only if it is true for you.`)
+    if (containsPhrase(afterNorm, normalizeTokens(term)) && !known(term, corpus))
+      flags.add(`Adds "${term}" from the job description. Add it only if it is true for you.`)
   }
   return [...flags]
 }
@@ -84,7 +109,7 @@ export function reviewChanges(
       if (typeof change.after !== "string") continue
       after = change.after.replace(/\s+/g, " ").trim()
       if (!after || after === (before as string).trim()) continue
-      flags = newFacts(after, corpus, jobTerms)
+      flags = newFacts(after, corpus, jobTerms, before as string)
     } else if (target.kind === "order") {
       const ids = before as string[]
       if (!Array.isArray(change.after) || change.after.length !== ids.length || !ids.every((id) => change.after.includes(id))) continue
