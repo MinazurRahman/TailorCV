@@ -109,18 +109,79 @@ const MOCKS: Record<AiTask, (user: string) => unknown> = {
   },
 
   parse_cv(user) {
-    const lines = section(user, "cv_text").split("\n").map((l) => l.trim()).filter(Boolean)
-    if (lines.length < 3) return { error: "not_a_cv" }
-    const email = lines.join(" ").match(/[\w.+-]+@[\w-]+\.[\w.]+/)?.[0] ?? ""
-    return {
-      basics: { name: lines[0].slice(0, 120), headline: "", email, phone: "", location: "", links: [] },
-      summary: "",
-      experience: [],
-      education: [],
-      skills: [],
-      certifications: [],
-      projects: [],
-      uncertain: ["Every section: the mock provider only reads the name and email"],
-    }
+    return mockParse(section(user, "cv_text"))
   },
+}
+
+const MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?"
+const DATE = `(?:${MONTH}\\s+)?(?:19|20)\\d{2}`
+const RANGE = new RegExp(`(${DATE})\\s*(?:–|-|to)\\s*(${DATE}|Present|Current|Now)`, "i")
+const HEADING = /^(summary|profile|about me|experience|work experience|employment|education|skills|certifications|projects)$/i
+
+function toYearMonth(raw: string): string {
+  const year = raw.match(/(19|20)\d{2}/)?.[0] ?? ""
+  const month = raw.match(new RegExp(MONTH, "i"))?.[0].slice(0, 3).toLowerCase()
+  const index = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].indexOf(month ?? "")
+  return index >= 0 && year ? `${year}-${String(index + 1).padStart(2, "0")}` : year
+}
+
+/** A small rule-based CV parser for development and tests. It copies wording exactly, like the real rule. */
+function mockParse(text: string) {
+  const lines = text.split("\n").map((l) => l.trim()).filter(Boolean)
+  if (lines.length < 3) return { error: "not_a_cv" }
+  const all = lines.join(" ")
+  type Entry = { title: string; company: string; start: string; end: string; current: boolean; bullets: string[] }
+  const out = {
+    basics: {
+      name: lines[0].slice(0, 120),
+      headline: "",
+      email: all.match(/[\w.+-]+@[\w-]+\.[\w.]+/)?.[0] ?? "",
+      phone: all.match(/\+?\d[\d ()-]{7,}\d/)?.[0] ?? "",
+      location: "",
+      links: [],
+    },
+    summary: "",
+    experience: [] as Entry[],
+    education: [] as { institution: string; degree: string; field: string; start: string; end: string; current: boolean; details: string[] }[],
+    skills: [] as { name: string; items: string[] }[],
+    certifications: [],
+    projects: [],
+    uncertain: [] as string[],
+  }
+  let current = ""
+  let entry: Entry | null = null
+  for (const line of lines.slice(1)) {
+    if (HEADING.test(line)) {
+      current = line.toLowerCase()
+      entry = null
+      continue
+    }
+    const range = line.match(RANGE)
+    const bullet = line.match(/^[•\-*▪]\s*(.+)$/)?.[1]
+    if (current.includes("summary") || current.includes("profile") || current.includes("about")) out.summary = [out.summary, line].filter(Boolean).join(" ")
+    else if (current.includes("experience") || current.includes("employment")) {
+      if (bullet && entry) entry.bullets.push(bullet)
+      else if (range && entry && !entry.start && line.replace(RANGE, "").trim() === "") Object.assign(entry, dates(range))
+      else if (!bullet) {
+        const head = line.replace(RANGE, "").trim()
+        const [title, company = ""] = head.split(/,\s*| at /)
+        entry = { title: title.trim(), company: company.trim(), start: "", end: "", current: false, bullets: [], ...(range ? dates(range) : {}) }
+        out.experience.push(entry)
+      } else if (entry) entry.bullets.push(line)
+    } else if (current.includes("education")) {
+      const head = line.replace(RANGE, "").replace(/,\s*$/, "").trim()
+      if (head) out.education.push({ institution: head.split(/,\s*/).at(-1) ?? head, degree: head.split(/,\s*/)[0], field: "", start: "", end: "", current: false, details: [], ...(range ? dates(range) : {}) })
+      else if (range && out.education.at(-1)) Object.assign(out.education.at(-1)!, dates(range))
+    } else if (current.includes("skills")) {
+      const group = out.skills[0] ?? (out.skills[0] = { name: "Skills", items: [] })
+      group.items.push(...line.split(/,\s*/).filter(Boolean))
+    }
+  }
+  if (out.experience.some((e) => !e.start)) out.uncertain.push("Experience dates: some entries have no dates")
+  return out
+}
+
+function dates(range: RegExpMatchArray) {
+  const current = /present|current|now/i.test(range[2])
+  return { start: toYearMonth(range[1]), end: current ? "" : toYearMonth(range[2]), current }
 }

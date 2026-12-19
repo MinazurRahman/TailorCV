@@ -11,10 +11,10 @@ export const AI_STEPS = ["Analyzing the job", "Matching your experience", "Rewri
  * The determinate-feeling progress list from design.md: finished steps get a check, the current
  * step says so in words. No spinner, no animation.
  */
-export function ProgressList({ current }: { current: number }) {
+export function ProgressList({ current, steps = AI_STEPS }: { current: number; steps?: readonly string[] }) {
   return (
     <ol aria-live="polite" className="flex flex-col gap-2 rounded-panel border border-line bg-surface p-4">
-      {AI_STEPS.map((label, i) => {
+      {steps.map((label, i) => {
         const state = i < current ? "done" : i === current ? "current" : "todo"
         return (
           <li key={label} className={cn("flex items-center gap-2 text-body", state === "todo" ? "text-ink-faint" : "text-ink")}>

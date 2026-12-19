@@ -67,6 +67,8 @@ export const metaSchema = z.strictObject({
   updatedAt: z.iso.datetime(),
   templateId: z.enum(TEMPLATE_IDS),
   paperSize: z.enum(PAPER_SIZES),
+  /** Set on CVs created from an uploaded file, until the person dismisses the review note. */
+  imported: z.strictObject({ uncertain: z.array(text(200)).max(40) }).optional(),
   /** Set on CVs produced by the Tailor flow. Optional fields, so older saved CVs stay valid. */
   targetJob: z
     .strictObject({

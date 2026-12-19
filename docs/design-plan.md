@@ -363,3 +363,26 @@ The Phase 3 export panel and preview for the new tailored CV, plus a link to ope
 | A sparkle icon on "Suggest changes" | Sparkle icons used as decoration are banned | Plain label |
 | Tags for responsibilities | Long sentences in chips are unreadable | Responsibilities are a plain bulleted list; only short terms are tags |
 | A confetti or success animation when the CV is saved | No celebratory motion | One toast: "Tailored CV saved" |
+
+## Phase 6: Import a CV
+
+```
+ Import a CV
++------------------------------------------------------+
+|            Drag a PDF or DOCX here, or               |   dashed border: this one really is a drop target
+|                 [ Choose a file ]                     |
+|  Up to 5 MB and 10 pages. Read in this browser...    |
++------------------------------------------------------+
+ progress: (•) Reading your file  ( ) Sorting it into sections
+ on failure: [!] message from design.md 8 voice
+             [Choose another file]  Enter details manually
+             Text read from your file  [Copy text]
+             [ read-only text ............................ ]
+```
+In the editor, a CV made from a file shows a primary-soft note: "Imported from your file. Check each section." It lists what the parser was unsure about, plus "I've checked it".
+
+| Considered or built | Problem | Change |
+|---|---|---|
+| Upload icon (cloud with arrow) above the drop text (considered) | A decorative icon; the words already say what to do | Not used |
+| A determinate percentage bar while reading (considered) | Reading takes about a second; a fake percentage would be invented precision | The two-step progress list from the tailor flow instead |
+| A page subtitle repeating the drop zone's explanation (built) | Says the same thing twice | Removed (this phase's decoration cut) |

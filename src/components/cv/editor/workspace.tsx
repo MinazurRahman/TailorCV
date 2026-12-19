@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { useCvStore } from "@/store/cvs"
 import { BasicsSection, SummarySection } from "./basics-section"
 import { EditorProvider } from "./context"
+import { ImportNotice } from "./import-notice"
 import {
   CertificationsSection,
   EducationSection,
@@ -46,19 +47,22 @@ export function CvWorkspace({ id }: { id: string }) {
             }
             leftName="Edit"
             left={
-              <Accordion multiple defaultValue={["basics"]} className="px-4 sm:px-6">
-                {sections.map(({ value, title, Body, count }) => (
-                  <AccordionItem key={value} value={value}>
-                    <AccordionTrigger>
-                      {title}
-                      {count && <span className="text-small font-normal text-ink-muted tabular-nums">{count(cv)}</span>}
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <Body />
-                    </AccordionContent>
-                  </AccordionItem>
-                ))}
-              </Accordion>
+              <>
+                <ImportNotice />
+                <Accordion multiple defaultValue={["basics"]} className="px-4 sm:px-6">
+                  {sections.map(({ value, title, Body, count }) => (
+                    <AccordionItem key={value} value={value}>
+                      <AccordionTrigger>
+                        {title}
+                        {count && <span className="text-small font-normal text-ink-muted tabular-nums">{count(cv)}</span>}
+                      </AccordionTrigger>
+                      <AccordionContent>
+                        <Body />
+                      </AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </>
             }
             right={<PreviewPane cv={cv} controls />}
           />

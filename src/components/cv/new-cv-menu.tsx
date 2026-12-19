@@ -20,9 +20,9 @@ export function NewCvMenu() {
           <span className="font-medium">Start from scratch</span>
           <span className="text-small text-ink-muted">Fill in each section yourself.</span>
         </DropdownMenuItem>
-        <DropdownMenuItem disabled className="flex-col items-start gap-0">
+        <DropdownMenuItem onClick={() => router.push("/cvs/import")} className="flex-col items-start gap-0">
           <span className="font-medium">Upload a CV</span>
-          <span className="text-small text-ink-muted">PDF or DOCX. Not available yet.</span>
+          <span className="text-small text-ink-muted">PDF or DOCX, up to 5 MB.</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
