@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { toast } from "sonner"
 import { CircleCheck, TriangleAlert } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
@@ -27,6 +28,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { PageContainer, PageHeader } from "@/components/shell/page-header"
+import { TurnstileCheck } from "@/components/security/turnstile-check"
 
 // Static stand-ins for pointer and keyboard states so every state is visible at once.
 const FOCUS = "outline-2 outline-offset-2 outline-primary outline-solid"
@@ -54,6 +56,18 @@ const swatches = [
   "canvas", "surface", "surface-sunken", "ink", "ink-muted", "ink-faint", "line", "line-strong",
   "primary", "primary-soft", "success", "success-soft", "warning", "warning-soft", "danger", "danger-soft", "mark",
 ] as const
+
+function BotCheckDemo() {
+  const [state, setState] = useState<"idle" | "checking" | "verified" | string>("idle")
+  if (state === "idle") return <Button onClick={() => setState("checking")}>Start the bot check</Button>
+  if (state === "verified") return <p className="text-body text-ink">Verified. AI requests are allowed for 30 minutes.</p>
+  return (
+    <div className="flex flex-col gap-2">
+      <TurnstileCheck onVerified={() => setState("verified")} onError={(e) => setState(e.message)} />
+      {state !== "checking" && <p className="text-small text-danger">{state}</p>}
+    </div>
+  )
+}
 
 const templates = [
   { value: "classic", label: "Classic" },
@@ -224,6 +238,10 @@ export function DesignCheck() {
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-5/6" />
         </div>
+      </Section>
+
+      <Section title="Bot check">
+        <BotCheckDemo />
       </Section>
 
       <Section title="Paper and keyword mark">

@@ -45,6 +45,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Runs against a production build so the real CSP is tested. Only dummy values here:
+      # Cloudflare's published always-pass Turnstile test keys and a per-run random session secret.
+      - run: echo "SESSION_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
       - run: npm run e2e
         env:
+          E2E_PROD: "1"
           AI_PROVIDER: mock
+          TURNSTILE_SECRET_KEY: 1x0000000000000000000000000000000AA
+          NEXT_PUBLIC_TURNSTILE_SITE_KEY: 1x00000000000000000000AA

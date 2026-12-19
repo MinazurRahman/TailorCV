@@ -1,0 +1,115 @@
+import { formatDateRange, type Cv } from "@/lib/schema/cv"
+import { ApiError } from "@/lib/security/errors"
+import { FACT_PATH, resolveTarget } from "./changes"
+import type { JobAnalysis, ProposedChange, ReviewedChange } from "./schemas"
+
+// The no-fabrication check (TASKS.md Phase 4, SECURITY.md 5.3). The model's proposals are compared
+// with the source CV: anything new (numbers, named entities, tools or skills) flags the change as
+// suspicious so it is never part of "Accept all"; any attempt to change a fact rejects the response.
+
+const lower = (s: string) => s.toLowerCase()
+const TOKEN = /[\p{L}\p{N}][\p{L}\p{N}+#.]*[\p{L}\p{N}+#]|[\p{L}\p{N}]/gu
+const NUMBER = /\d+(?:[.,]\d+)*/g
+
+type Corpus = { text: string; tokens: Set<string>; numbers: Set<string> }
+
+function corpusOf(cv: Cv, confirmedExtraSkills: string[]): Corpus {
+  const strings = [
+    ...Object.values(cv.basics).filter((v): v is string => typeof v === "string"),
+    ...cv.basics.links.flatMap((l) => [l.label, l.url]),
+    cv.summary,
+    ...cv.experience.flatMap((e) => [e.title, e.company, e.location, e.start, e.end, formatDateRange(e), ...e.bullets.map((b) => b.text)]),
+    ...cv.education.flatMap((e) => [e.institution, e.degree, e.field, e.start, e.end, formatDateRange(e), ...e.details.map((d) => d.text)]),
+    ...cv.skills.flatMap((g) => [g.name, ...g.items]),
+    ...cv.certifications.flatMap((c) => [c.name, c.issuer, c.date]),
+    ...cv.projects.flatMap((p) => [p.name, p.description, p.link, ...p.bullets.map((b) => b.text)]),
+    ...confirmedExtraSkills,
+  ]
+  const text = lower(strings.join("\n"))
+  return {
+    text,
+    tokens: new Set(text.match(TOKEN) ?? []),
+    numbers: new Set((text.match(NUMBER) ?? []).map((n) => n.replace(/,/g, ""))),
+  }
+}
+
+const known = (term: string, corpus: Corpus) => {
+  const t = lower(term.trim())
+  return t.includes(" ") ? corpus.text.includes(t) : corpus.tokens.has(t) || corpus.tokens.has(t.replace(/[.,;:]+$/, ""))
+}
+
+/** Plain-language reasons a piece of proposed text adds something the CV doesn't contain. */
+export function newFacts(after: string, corpus: Corpus, jobTerms: string[]): string[] {
+  const flags = new Set<string>()
+  for (const raw of after.match(/(?:[$€£¥₹]\s?)?\d+(?:[.,]\d+)*\s?(?:%|percent\b|k\b|m\b|bn\b|x\b)?/gi) ?? []) {
+    const core = (raw.match(NUMBER) ?? [""])[0].replace(/,/g, "")
+    if (core && !corpus.numbers.has(core)) flags.add(`Adds "${raw.trim()}", which isn't in your CV.`)
+  }
+  // Capitalised words that are not at the start of a sentence are names: employers, products, tools.
+  const sentences = after.split(/(?<=[.!?:;])\s+/)
+  for (const sentence of sentences) {
+    const words = sentence.match(/[\p{L}\p{N}][\p{L}\p{N}+#.&-]*[\p{L}\p{N}+#]|[\p{L}\p{N}]/gu) ?? []
+    words.slice(1).forEach((w) => {
+      if (/^\p{Lu}/u.test(w) && w.length > 1 && !known(w, corpus)) flags.add(`Mentions "${w}", which isn't in your CV.`)
+    })
+  }
+  for (const term of jobTerms) {
+    const pattern = new RegExp(`(^|[^\\p{L}\\p{N}])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}\\p{N}])`, "iu")
+    if (pattern.test(after) && !known(term, corpus)) flags.add(`Adds "${term}" from the job description. Add it only if it is true for you.`)
+  }
+  return [...flags]
+}
+
+export function reviewChanges(
+  source: Cv,
+  proposed: ProposedChange[],
+  job: JobAnalysis,
+  confirmedExtraSkills: string[]
+): { changes: ReviewedChange[]; dropped: number } {
+  if (proposed.some((c) => FACT_PATH.test(c.path))) throw new ApiError("facts_changed")
+
+  const corpus = corpusOf(source, confirmedExtraSkills)
+  const jobTerms = [...new Set([...job.requiredSkills, ...job.preferredSkills, ...job.tools, ...job.keywords])].filter((t) => t.trim().length > 1)
+  const seen = new Set<string>()
+  const changes: ReviewedChange[] = []
+
+  for (const change of proposed) {
+    const target = resolveTarget(change.path)
+    const before = target?.get(source)
+    if (!target || before === undefined || seen.has(change.path)) continue
+    let after: string | string[]
+    let flags: string[] = []
+
+    if (target.kind === "text") {
+      if (typeof change.after !== "string") continue
+      after = change.after.replace(/\s+/g, " ").trim()
+      if (!after || after === (before as string).trim()) continue
+      flags = newFacts(after, corpus, jobTerms)
+    } else if (target.kind === "order") {
+      const ids = before as string[]
+      if (!Array.isArray(change.after) || change.after.length !== ids.length || !ids.every((id) => change.after.includes(id))) continue
+      if (change.after.every((id, i) => id === ids[i])) continue
+      after = change.after
+    } else {
+      if (!Array.isArray(change.after)) continue
+      after = [...new Set(change.after.map((s) => s.trim()).filter(Boolean))]
+      if (after.length === 0 || after.join("\n") === (before as string[]).join("\n")) continue
+      flags = after.filter((s) => !known(s, corpus)).map((s) => `Adds the skill "${s}", which isn't in your CV. Add it only if it is true for you.`)
+    }
+
+    seen.add(change.path)
+    changes.push({
+      id: `change-${changes.length + 1}`,
+      path: change.path,
+      kind: target.kind,
+      label: target.label(source),
+      before,
+      after,
+      reason: change.reason,
+      keywordsUsed: change.keywordsUsed,
+      suspicious: flags.length > 0,
+      flags,
+    })
+  }
+  return { changes, dropped: proposed.length - changes.length }
+}

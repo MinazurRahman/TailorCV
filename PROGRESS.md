@@ -26,9 +26,22 @@
   - **Export page:** `/cvs/[id]/export`.
   - **Tests:** unit tests read the generated DOCX back with mammoth and the PDF with pdf.js, checking text, reading order, real list items and Heading 1. An e2e test downloads a DOCX and checks its text.
 
+- **Phase 4: AI layer and SECURITY.md layers B–E and section 5.**
+  - **Provider adapter:** `src/lib/ai/provider.ts` (`generateJson` with one repair retry and typed errors), with Gemini, Groq, OpenRouter and mock adapters.
+  - **Prompts:** versioned. Inputs are wrapped as delimited data, and the tailor prompt sends no contact details.
+  - **Routes:** `/api/ai/analyze-job`, `/api/ai/tailor`, `/api/ai/parse-cv` and `/api/session` (Turnstile → signed AI-session cookie).
+  - **No-fabrication review:** `src/lib/ai/validate.ts` flags new numbers, names, tools and skills, and rejects any change to titles, employers or dates.
+  - **Protections:** Upstash sliding-window limits on IP and session, a one-in-flight lock, a global daily cap, a circuit breaker, and a hashed analyze-job cache. Request hygiene returns 415, 413, 400 or 403. There's a kill switch, a redacting logger, and a nonce-based CSP plus security headers.
+  - **Docs:** `docs/runbook.md` and `docs/architecture.md`.
+  - **Checked against real services:**
+    - Cloudflare Turnstile → cookie (HttpOnly, SameSite=Strict, Path=/api) → 5 × 200 then 429 with `Retry-After`, counted in Upstash.
+    - Upstash keys are hashed.
+    - A production build runs with zero console or CSP errors, including PDF/DOCX export.
+  - **Not done:** a real AI provider call, blocked by the open question below.
+
 ## Current phase
 
-Waiting for review of Phase 3.
+Waiting for review of Phase 4, and an answer on the AI provider (open questions).
 
 ## Decisions
 
@@ -67,8 +80,20 @@ Waiting for review of Phase 3.
 | Removed decoration: hover fill on the export radio rows | The radio, border and fill already mark the selection. |
 | DOCX and PDF libraries load only when downloading | Keeps them out of the editor bundle (Phase 8 asks for this anyway). |
 | `.npmrc` sets `ignore-scripts=true` | SECURITY.md 4.6. No current dependency needs an install script (checked with `npm query`). |
+| Cache Components turned off; every page renders per request | SECURITY.md 4.1 requires per-request CSP nonces. The Next 16 docs state that Partial Prerendering can't carry a nonce. The app is client-rendered, so the cost is small. |
+| CSP adds `'wasm-unsafe-eval'` and `connect-src data:` site-wide | The PDF engine (`@react-pdf/renderer`) is WebAssembly loaded from a `data:` URL. `'wasm-unsafe-eval'` allows WebAssembly only, never JavaScript eval, and `data:` can't send data anywhere. Route-scoping failed because a document keeps its CSP across client-side navigation. |
+| CSP allows Sonner's injected CSS by hash, plus the empty-string hash | Sonner has no nonce option. A unit test recomputes the hash from the installed version, so an upgrade that changes the CSS fails loudly. |
+| Limits fail closed when Redis is slow or down | The SDK's default lets requests through on timeout. For cost protection we return a friendly 503 instead, and production refuses to run AI routes without Redis. |
+| The model proposes changes by path; the server computes "before" and builds the tailored CV | The model never returns a whole CV, so it has no way to quietly alter a fact. Paths use entry ids, so changes still apply after reordering. Any change aimed at a title, employer, date or contact field rejects the whole response. |
+| Contact details are never sent to the AI | Data minimisation: tailoring doesn't need them. |
+| AI-session cookie: `Path=/api`, `SameSite=Strict`, 30 minutes, HMAC-signed, rotatable via `SESSION_SECRET_PREVIOUS` | SECURITY.md 3C and 4.5. It also carries the anonymous id used as the second rate-limit key. |
+| Turnstile in managed mode with `interaction-only` appearance | Most people never see it. When Cloudflare needs a click, the widget appears in place and is keyboard operable. |
+| Rate-limit keys are HMAC hashes; IP comes from Vercel's `x-real-ip` | Redis never holds raw IPs or session ids. Off Vercel, all requests share one key. |
+| Phase 4 builds the server side and reusable client pieces (`TurnstileCheck`, `postJson`) | No AI screen exists yet. Phase 5 wires them in, including the 429 countdown UI. |
+| E2E can run against a production build (`E2E_PROD=1`), and CI does | Dev tooling injects un-nonced styles and scripts, so CSP correctness is only meaningful in production. |
 | GitHub secret scanning: the repository is public, so scanning and push protection are on by default at no cost | Confirm under Settings → Code security. The pre-commit hook and CI gitleaks cover local and CI. |
 
 ## Open questions
 
-- Phase 4 needs free accounts that only you can create: Upstash Redis (rate limits across instances) and Cloudflare Turnstile (bot challenge). Both have free tiers. I'll ask for the keys at the start of Phase 4; until then, local development uses the in-memory limiter and Cloudflare's published Turnstile test keys.
+- **AI provider (blocking real AI calls).** The Gemini key works, but Google answers "The Gemini API free tier is not available for this project" and asks for billing. That breaks the free-tooling rule. Options: (a) a free Groq key, which the adapter already supports (`AI_PROVIDER=groq`); (b) a free OpenRouter key with a `:free` model; (c) a new Gemini key from a Google AI Studio project where the free tier is available. Until then, the app runs on the mock provider.
+- The Turnstile widget currently allows `localhost` only. The Vercel domain gets added at deploy (Phase 8).

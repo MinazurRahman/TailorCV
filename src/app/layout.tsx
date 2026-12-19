@@ -1,5 +1,7 @@
 import type { Metadata } from "next"
 import { Arimo, Geist } from "next/font/google"
+import { headers } from "next/headers"
+import { NonceProvider } from "@/components/security/nonce"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
@@ -20,11 +22,15 @@ export const metadata: Metadata = {
     "Tailor your CV to a job description, review every suggested change, and export a file built to be readable by applicant tracking systems.",
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+// Reading the per-request CSP nonce makes every page render per request, which nonces require.
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined
   return (
     <html lang="en" className={`${geist.variable} ${arimo.variable}`}>
       <body>
-        <TooltipProvider>{children}</TooltipProvider>
+        <NonceProvider nonce={nonce}>
+          <TooltipProvider>{children}</TooltipProvider>
+        </NonceProvider>
         <Toaster />
       </body>
     </html>

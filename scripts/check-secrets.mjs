@@ -25,7 +25,8 @@ export function envSecrets(root = process.cwd()) {
     if (!existsSync(file)) continue
     for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
       const m = line.match(/^\s*([A-Z0-9_]*(KEY|SECRET|TOKEN|PASSWORD)[A-Z0-9_]*)\s*=\s*["']?([^"'\s#]+)/)
-      if (m && m[3].length >= 12) values.push([m[1], m[3]])
+      // NEXT_PUBLIC_ values are shipped to browsers on purpose (for example the Turnstile site key).
+      if (m && m[3].length >= 12 && !m[1].startsWith("NEXT_PUBLIC_")) values.push([m[1], m[3]])
     }
   }
   return values

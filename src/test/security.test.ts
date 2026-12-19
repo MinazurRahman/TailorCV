@@ -49,6 +49,8 @@ describe("repository hygiene", () => {
 
   it("has no NEXT_PUBLIC_ variable that looks like a secret", () => {
     const example = readFileSync(join(root, ".env.example"), "utf8")
-    expect(example).not.toMatch(/NEXT_PUBLIC_[A-Z_]*(KEY|SECRET|TOKEN|PASSWORD)/)
+    // Site keys are public by design; anything else that sounds secret must not be public.
+    const publicNames = example.match(/^NEXT_PUBLIC_[A-Z_]+/gm) ?? []
+    expect(publicNames.filter((n) => /(SECRET|TOKEN|PASSWORD|(?<!SITE_)KEY)/.test(n))).toEqual([])
   })
 })

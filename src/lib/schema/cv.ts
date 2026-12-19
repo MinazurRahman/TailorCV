@@ -15,13 +15,13 @@ const text = (max: number) => z.string().max(max)
 export const yearMonthSchema = z.string().regex(/^(\d{4}(-(0[1-9]|1[0-2]))?)?$/, "Use a year, or a month and year")
 
 // Bullets carry ids so drag-and-drop and change tracking stay stable when they move.
-export const lineItemSchema = z.object({ id, text: text(1000) })
+export const lineItemSchema = z.strictObject({ id, text: text(1000) })
 
 const dateRange = { start: yearMonthSchema, end: yearMonthSchema, current: z.boolean() }
 
-export const linkSchema = z.object({ id, label: text(60), url: text(300) })
+export const linkSchema = z.strictObject({ id, label: text(60), url: text(300) })
 
-export const basicsSchema = z.object({
+export const basicsSchema = z.strictObject({
   name: text(120),
   headline: text(160),
   email: text(200),
@@ -30,7 +30,7 @@ export const basicsSchema = z.object({
   links: z.array(linkSchema).max(10),
 })
 
-export const experienceSchema = z.object({
+export const experienceSchema = z.strictObject({
   id,
   company: text(120),
   title: text(120),
@@ -39,7 +39,7 @@ export const experienceSchema = z.object({
   bullets: z.array(lineItemSchema).max(30),
 })
 
-export const educationSchema = z.object({
+export const educationSchema = z.strictObject({
   id,
   institution: text(160),
   degree: text(120),
@@ -48,11 +48,11 @@ export const educationSchema = z.object({
   details: z.array(lineItemSchema).max(20),
 })
 
-export const skillGroupSchema = z.object({ id, name: text(60), items: z.array(text(80)).max(60) })
+export const skillGroupSchema = z.strictObject({ id, name: text(60), items: z.array(text(80)).max(60) })
 
-export const certificationSchema = z.object({ id, name: text(160), issuer: text(120), date: yearMonthSchema })
+export const certificationSchema = z.strictObject({ id, name: text(160), issuer: text(120), date: yearMonthSchema })
 
-export const projectSchema = z.object({
+export const projectSchema = z.strictObject({
   id,
   name: text(120),
   description: text(600),
@@ -60,17 +60,17 @@ export const projectSchema = z.object({
   link: text(300),
 })
 
-export const metaSchema = z.object({
+export const metaSchema = z.strictObject({
   id,
   name: text(120),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
   templateId: z.enum(TEMPLATE_IDS),
   paperSize: z.enum(PAPER_SIZES),
-  targetJob: z.object({ title: text(160), company: text(120).optional() }).optional(),
+  targetJob: z.strictObject({ title: text(160), company: text(120).optional() }).optional(),
 })
 
-export const cvSchema = z.object({
+export const cvSchema = z.strictObject({
   meta: metaSchema,
   basics: basicsSchema,
   summary: text(2000),
