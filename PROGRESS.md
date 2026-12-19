@@ -4,7 +4,6 @@
 
 - **Phase 0: setup.** Next.js 16.5 (App Router, Turbopack), React 19, TypeScript strict, Tailwind v4, ESLint, shadcn/ui (Base UI flavour), Zod 4, Zustand 5, React Hook Form, lucide-react, dnd-kit, Vitest, Playwright. Scripts: `dev`, `build`, `lint`, `typecheck`, `test`, `e2e`. `.env.example` added; `.env*` ignored except the example.
 - **Phase 1: design plan, tokens, shell.** `docs/design-plan.md` (tokens, type, wireframes, review against the hard bans). Tokens are in `src/app/globals.css`, mapped to Tailwind via `@theme inline`. The shadcn primitives are restyled, and the app shell has a sidebar at 1024px and above, with a top bar and menu sheet below that. The route placeholders exist, and `/design-check` returns 404 in production.
-
 - **Phase 2: CV data model and editor.** The Zod schema, types and validation messages are in `src/lib/schema/cv.ts`. A Zustand store saves to localStorage with version 1 migration, and unreadable records are quarantined rather than deleted. My CVs has a responsive table, the New CV menu, inline rename, duplicate, and delete with confirmation and Undo. The editor at `/cvs/[id]` has section accordions, add and remove with Undo, keyboard and pointer reordering of entries and bullets, month/year dates with a Present switch, validation messages and a save status.
 
 ## Current phase
@@ -26,7 +25,6 @@ Waiting for review of Phase 2.
 | `next-themes` removed | Dark mode follows `prefers-color-scheme` only, per design.md. There's no theme toggle. |
 | Folders from TASKS.md (`api/ai/*`, `lib/schema`, `lib/ai`, `lib/parse`, `lib/export`, `lib/match`, `store`, `components/cv`) are created in the phase that fills them | Git doesn't track empty folders, and placeholder files would be dead code. |
 | Removed decoration: the dashed border on empty states | A dashed outline reads as a drop zone. Empty states now use the plain panel border. |
-
 | Bullets and details are `{ id, text }` objects, not plain strings | Drag-and-drop needs stable ids, and Phase 5 change tracking can point at a bullet that has moved. |
 | Education entries also have `current` (Present) | People still studying need it, and it reuses the same date-range fields and checks. |
 | Dates are stored as `""`, `"YYYY"` or `"YYYY-MM"` | CVs often give year-only education dates. Display is always "Mar 2021 – Jun 2024" or "2015 – 2019". |
