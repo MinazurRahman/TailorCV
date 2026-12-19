@@ -1,0 +1,190 @@
+# Design plan
+
+Client brief: `design.md`. Where this plan and `design.md` disagree, `design.md` wins.
+
+## Subject, audience, job
+
+- **Subject:** rewriting one person's CV to fit one job post, then exporting an ATS-readable file.
+- **Audience:** tired job seekers on a laptop in the evening. Many are not native English speakers, and some are non-technical.
+- **Primary job:** get from "my CV + a job post" to "a tailored CV I trust" in five minutes, with the user approving every change.
+
+## Point of view
+
+This is a desk with a sheet of paper on it. The interface around the paper is a quiet tool, closer to a ledger or a code review screen than a marketing site. The only bold element is the document: a white, near-square sheet with a small shadow, where job keywords show as yellow highlighter marks. Everything else is grey-blue slate, hairline borders and black-on-white text.
+
+## Tokens
+
+### Colour
+
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `--canvas` | `#F3F4F6` | `#12151B` | desk behind panels and paper |
+| `--surface` | `#FFFFFF` | `#1A1F28` | panels, inputs, popovers |
+| `--surface-sunken` | `#EBEDF0` | `#151920` | table headers, inactive tabs |
+| `--ink` | `#1A2230` | `#E8EBF0` | primary text |
+| `--ink-muted` | `#586172` | `#A3ABB8` | helper text |
+| `--ink-faint` | `#8A93A3` | `#6B7484` | placeholders, disabled |
+| `--line` | `#DCE0E6` | `#2A303B` | dividers, panel borders |
+| `--line-strong` | `#C3C9D2` | `#3B4350` | input borders |
+| `--primary` | `#1D4ED8` | `#6B93FF` | one primary button, links, focus |
+| `--primary-hover` | `#1741B5` | `#8AABFF` | hover, pressed |
+| `--primary-soft` | `#E8EEFC` | `#1E2A45` | selected nav item and rows |
+| `--mark` | `#FFE27A` | `#FFE27A` | keyword marks on the paper only |
+| `--success` / soft | `#17744A` / `#E3F3EA` | `#4CC38A` / `#16301F` | matched, accepted |
+| `--warning` / soft | `#9A5B00` / `#FBF0DA` | `#E0A23A` / `#33260F` | missing, attention |
+| `--danger` / soft | `#B42318` / `#FCE8E6` | `#F27066` / `#3A1A18` | errors, destructive |
+| `--paper` / `--paper-ink` | `#FFFFFF` / `#000000` | same | the CV sheet stays white in dark mode |
+
+`design.md` only gives the dark canvas, surface, ink and primary values. I derived the other dark values to keep the same roles and to meet 4.5:1 for text and 3:1 for borders against `#1A1F28`.
+
+### Type
+
+- **Geist** for the interface: one family, with weights 400, 500 and 600 only.
+- **Arimo** for the CV paper only, because it has Arial's metrics and matches the export.
+- Scale: hero 44/52, page title 28/36, section title 20/28, panel title 16/24, body 15/24, small 13/20, label 13/20 at weight 500. Scores and counts use `tabular-nums`. Prose stops at 70ch.
+
+### Radius by role
+
+Tag 4, input and button 6, panel 8, popover and dialog 10, paper 2.
+
+### Elevation
+
+Panels are flat with a 1px `--line` border. Popovers use `0 8px 24px rgba(26,34,48,.12)`. The paper uses `0 1px 2px rgba(26,34,48,.08), 0 4px 16px rgba(26,34,48,.06)`. Nothing else gets a shadow.
+
+### Spacing
+
+Spacing follows a 4px grid: 4, 8, 12, 16, 24, 32, 48, 64. Tailwind's default scale already covers these steps (1, 2, 3, 4, 6, 8, 12, 16), so I'm not adding custom spacing tokens.
+
+## Layout
+
+All app content is left-aligned. Centring is used only in the landing hero's narrow mobile stack and in empty states.
+
+### App shell (desktop ≥1024px)
+
+```
++------------------+-----------------------------------------------------+
+| TailorCV         |  My CVs                                [ New CV ]   |  <- top bar, h1 + one primary action
+|                  +-----------------------------------------------------+
+| [#] My CVs       |                                                     |
+|  [] Tailor a CV  |  content (max 1200px; workspace uses full width)    |
+|  [] Settings     |                                                     |
+|  [] Help         |                                                     |
+|                  |                                                     |
+| Stored in this   |                                                     |
+| browser only.    |                                                     |
++------------------+-----------------------------------------------------+
+  232px, surface, right border; active item = primary-soft fill + 2px left bar
+```
+
+### App shell (<1024px)
+
+```
++--------------------------------------+
+| TailorCV                  [ Menu ]   |   44px touch targets
++--------------------------------------+
+| My CVs                               |
+| [ New CV ]                           |
+| content                              |
++--------------------------------------+
+Menu opens a sheet listing the same four items.
+```
+
+### Workspace `/cvs/[id]`
+
+```
++---------+------------------------------+----------------------------------+
+| sidebar | Senior designer CV   Saved   |  [-] 100% [+]  Classic v  Export |
+|         +------------------------------+----------------------------------+
+|         | [Content] [Job] [Review]     | canvas                           |
+|         |                              |   +----------------------------+ |
+|         | > Basic information          |   | Jane Doe                   | |
+|         | v Experience (3)       ::    |   | jane@... London            | |
+|         |   :: Acme Ltd, Designer      |   | Experience                 | |
+|         |   :: Beta Co, Junior         |   | - Led ==Figma== redesign   | |
+|         | > Education (1)        ::    |   |                            | |
+|         | > Skills (12)                |   +----------------------------+ |
+|         |   (scrolls on its own)       |   (scrolls on its own)           |
++---------+------------------------------+----------------------------------+
+            45%                            55%
+Under 1024px: segmented control [Edit | Preview] replaces the split.
+```
+
+### Tailor: review changes step
+
+```
+  (1) Job description ✓ ——— (2) Review changes ——— (3) Export
++-------------------------------------------+----------------------------------+
+| Changes  4 of 11 accepted   [Accept all]  | Match 62 → 78  [=======---]      |
+|-------------------------------------------| Matched (9)  ✓ Figma ✓ ...       |
+| Experience › Acme Ltd › bullet 2          | Missing (3)  ! Jira  Add only    |
+| Before                | After             |              if true for you     |
+| ~~Made~~ designs for  | Led the ++Figma++ |----------------------------------|
+| the app               | redesign of ...   |   +----------------------------+ |
+| Suggested rewrite. Check it matches your  |   | paper preview, updates     | |
+| real experience.                          |   | when you accept            | |
+|        [Accept change] [Edit] [Reject]    |   +----------------------------+ |
+|-------------------------------------------|                                  |
+| ! Flagged: adds "40%", not in your CV     |                                  |
+|   ... (never included in Accept all)      |                                  |
++-------------------------------------------+----------------------------------+
+```
+
+### My CVs list
+
+```
+ My CVs                                                   [ New CV ]
++--------------------------------------------------------------------+
+| Name               | Target role          | Last edited | Match |  |
+|--------------------+----------------------+-------------+-------+--|
+| Main CV            | None                 | 12 Dec 2026 |   None| ⋯|
+| Main CV for Stripe | Product designer     | 18 Dec 2026 |    78 | ⋯|
++--------------------------------------------------------------------+
+Mobile: each row becomes a stacked block (name bold, role + date as two muted lines), with a divider between rows.
+Empty: "Your CVs are stored in this browser. Create one to get started." [ New CV ]
+```
+
+### Landing hero
+
+```
++-------------------------------------------------------------------------+
+| TailorCV                                     How it works  Privacy  Help |
++-------------------------------------------------------------------------+
+| Tailor your CV to each job        | +----------+ +-------------------+   |
+| without rewriting it by hand.     | | Change   | | paper w/ ==marks==|   |
+|                                   | | list     | |                   |   |
+| Paste a job description, review   | | before/  | |                   |   |
+| each suggested change, export an  | | after    | |                   |   |
+| ATS-readable file.                | +----------+ +-------------------+   |
+| [ Tailor my CV ]  See how it works|   (static HTML, aria-hidden)         |
++-------------------------------------------------------------------------+
+```
+
+## Principles
+
+1. The paper is the one bold element. The chrome stays grey, flat and bordered.
+2. Borders carry structure, not fills or shadows.
+3. Each screen has one blue button. Everything else is secondary or ghost.
+4. Every status has an icon or word next to its colour.
+5. Copy is plain, uses sentence case, and buttons name the exact action.
+
+## Review against the hard bans and the brief
+
+My first draft had several defaults. I removed them:
+
+| First draft | Problem | Change |
+|---|---|---|
+| Sidebar logo as a blue rounded tile with a sparkle/document glyph and the app name | A decorative icon tile is SaaS-kit chrome, and sparkles are banned | Plain text wordmark "TailorCV" at 16/600. No logo mark. |
+| Stepper with filled numbered circles joined by a coloured progress bar | Close to a template wizard, and colour fills carried status | Plain text steps with a small number, or a check icon when complete. A thin `--line` rule joins them, and the current step uses ink plus `aria-current="step"`. |
+| Sidebar footer card: "Your data is private" with a shield icon on a tinted fill | A card with an icon and fill is decoration | One line of muted 13px text with no icon or box: "Stored in this browser only." |
+| Top bar with a breadcrumb trail plus a page subtitle | Extra labels above the content | The h1 alone. A subtitle appears only when it tells the user what to do next. |
+| Match score shown as a large 48px number | The big-number hero stat is a default treatment | 20px tabular number next to a thin 4px bar, as the brief says |
+| Landing hero illustration framed in a rounded browser mockup with traffic-light dots | Faux chrome is decoration | Change list and paper sit straight on a `--canvas` block with a 1px border |
+| Hover background on table rows plus a shadow on hover | Hover lift is banned | Hover changes the background to `--surface-sunken`, with no shadow or translate |
+| Single 8px radius in Tailwind config | One radius for everything is banned | Named radii: `rounded-tag`, `rounded-control`, `rounded-panel`, `rounded-popover`, `rounded-paper` |
+
+Checked and clean: no gradients, no glow, no ALL CAPS, no eyebrows, no middle-dot meta strings, no arrows on buttons, no entrance animations, no emoji, no fake social proof. Numbers appear only in the tailoring stepper and in "How it works" on the landing page, both of which are real sequences.
+
+## Build notes
+
+- Tokens live once in `globals.css` (`:root`, then dark via `prefers-color-scheme`) and are exposed to Tailwind v4 through `@theme inline`. Components use classes like `bg-surface`, `text-ink-muted`, `border-line` and `rounded-control`, never hex values.
+- The motion allowlist uses only `--dur-fast` (120ms) and `--dur-accordion` (150ms). Under `prefers-reduced-motion` the global rule sets durations to 0.

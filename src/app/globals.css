@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Design tokens: see design.md section 3. Components use the Tailwind names below, never hex values. */
+
+:root {
+  --canvas: #f3f4f6;
+  --surface: #ffffff;
+  --surface-sunken: #ebedf0;
+  --ink: #1a2230;
+  --ink-muted: #586172;
+  --ink-faint: #8a93a3;
+  --line: #dce0e6;
+  /* design.md gives #C3C9D2 (1.7:1 on white); darkened to meet its own 3:1 rule for input borders. See PROGRESS.md. */
+  --line-strong: #858e9e;
+  --primary: #1d4ed8;
+  --primary-hover: #1741b5;
+  --primary-soft: #e8eefc;
+  --on-primary: #ffffff;
+  --mark: #ffe27a;
+  --success: #17744a;
+  --success-soft: #e3f3ea;
+  --warning: #9a5b00;
+  --warning-soft: #fbf0da;
+  --danger: #b42318;
+  --danger-soft: #fce8e6;
+  --paper: #ffffff;
+  --paper-ink: #000000;
+  --overlay: rgb(18 21 27 / 0.45);
+
+  --shadow-popover: 0 8px 24px rgba(26, 34, 48, 0.12);
+  --shadow-paper: 0 1px 2px rgba(26, 34, 48, 0.08), 0 4px 16px rgba(26, 34, 48, 0.06);
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #12151b;
+    --surface: #1a1f28;
+    --surface-sunken: #151920;
+    --ink: #e8ebf0;
+    --ink-muted: #a3abb8;
+    --ink-faint: #6b7484;
+    --line: #2a303b;
+    --line-strong: #646d7d;
+    --primary: #6b93ff;
+    --primary-hover: #8aabff;
+    --primary-soft: #1e2a45;
+    --on-primary: #12151b;
+    --success: #4cc38a;
+    --success-soft: #16301f;
+    --warning: #e0a23a;
+    --warning-soft: #33260f;
+    --danger: #f27066;
+    --danger-soft: #3a1a18;
+    --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-mark: var(--mark);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-overlay: var(--overlay);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-paper: var(--font-arimo), Arial, Helvetica, sans-serif;
+
+  /* Type scale: design.md section 3 */
+  --text-hero: 44px;
+  --text-hero--line-height: 52px;
+  --text-hero--letter-spacing: -0.02em;
+  --text-page: 28px;
+  --text-page--line-height: 36px;
+  --text-page--letter-spacing: -0.01em;
+  --text-section: 20px;
+  --text-section--line-height: 28px;
+  --text-panel: 16px;
+  --text-panel--line-height: 24px;
+  --text-body: 15px;
+  --text-body--line-height: 24px;
+  --text-small: 13px;
+  --text-small--line-height: 20px;
+  --text-tag: 12px;
+  --text-tag--line-height: 16px;
+
+  /* Radius by role, not one value */
+  --radius-tag: 4px;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-popover: 10px;
+  --radius-paper: 2px;
+
+  --shadow-popover: var(--shadow-popover);
+  --shadow-paper: var(--shadow-paper);
+}
+
+@layer base {
+  * {
+    @apply border-line;
+  }
+  html {
+    @apply bg-canvas font-sans text-body text-ink antialiased;
+  }
+  body {
+    @apply bg-canvas;
+  }
+  /* One focus treatment for everything: 2px primary ring, 2px offset. */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

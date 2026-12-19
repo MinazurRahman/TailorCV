@@ -1,0 +1,27 @@
+import type { Metadata } from "next"
+import { Arimo, Geist } from "next/font/google"
+import { Toaster } from "@/components/ui/sonner"
+import { TooltipProvider } from "@/components/ui/tooltip"
+import "./globals.css"
+
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] })
+
+// Arimo is metric-compatible with Arial, so the on-screen paper matches the exported file.
+const arimo = Arimo({ variable: "--font-arimo", subsets: ["latin"] })
+
+export const metadata: Metadata = {
+  title: { default: "TailorCV", template: "%s | TailorCV" },
+  description:
+    "Tailor your CV to a job description, review every suggested change, and export a file built to be readable by applicant tracking systems.",
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${geist.variable} ${arimo.variable}`}>
+      <body>
+        <TooltipProvider>{children}</TooltipProvider>
+        <Toaster />
+      </body>
+    </html>
+  )
+}
