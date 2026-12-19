@@ -188,3 +188,58 @@ Checked and clean: no gradients, no glow, no ALL CAPS, no eyebrows, no middle-do
 
 - Tokens live once in `globals.css` (`:root`, then dark via `prefers-color-scheme`) and are exposed to Tailwind v4 through `@theme inline`. Components use classes like `bg-surface`, `text-ink-muted`, `border-line` and `rounded-control`, never hex values.
 - The motion allowlist uses only `--dur-fast` (120ms) and `--dur-accordion` (150ms). Under `prefers-reduced-motion` the global rule sets durations to 0.
+
+## Phase 2: My CVs list and editor
+
+### My CVs
+
+```
+ My CVs                                                    [ New CV v ]
++----------------------------------------------------------------------+
+| Name                | Target role      | Last edited  | Match |      |  <- surface-sunken header, 13/500
+|---------------------+------------------+--------------+-------+------|
+| Main CV             | Not tailored     | 19 Dec 2026  |  None | [⋯] |
+| Main CV (copy)      | Not tailored     | 18 Dec 2026  |  None | [⋯] |
++----------------------------------------------------------------------+
+New CV opens a menu: "Start from scratch", "Upload a CV" (disabled until Phase 6).
+Row menu: Open, Rename (inline, in the row), Duplicate, Delete (confirm dialog, then toast with Undo).
+<640px: same rows as a stacked list (name, then target role and date as muted lines, menu on the right).
+```
+
+### Editor (left panel of the workspace)
+
+```
+ Main CV                                              ✓ Saved
++--------------------------------------+------------------------------+
+| v Basic information                  |  paper (Phase 3)             |
+|   Full name        Headline          |                              |
+|   Email            Phone             |                              |
+|   Location                           |                              |
+|   Links  [label] [address] [Remove]  |                              |
+| > Summary                            |                              |
+| v Experience            2 entries    |                              |
+|   +--------------------------------+ |                              |
+|   | :: Product designer, Acme  [v] | |                              |
+|   |    Mar 2021 – Present          | |                              |
+|   |   Job title       Company      | |                              |
+|   |   Start [Mon][Yr] End [Mon][Yr]| |                              |
+|   |   ( ) I currently work here    | |                              |
+|   |   :: [bullet text........] [x] | |                              |
+|   |   Add bullet                   | |                              |
+|   |   Remove entry                 | |                              |
+|   +--------------------------------+ |                              |
+|   :: Junior designer, Beta    [>]    |                              |
+|   Add experience                     |                              |
++--------------------------------------+------------------------------+
+```
+
+### Review against the brief
+
+| First pass | Problem | Change |
+|---|---|---|
+| Each experience entry as its own card with a shadow | Identical stacked cards are a hard ban | Entries are rows in one bordered list, divided by hairlines. Only the open entry shows its fields. |
+| Entry summary line "Product designer · Acme · 2021–Present" | Middle-dot meta string is a hard ban | Two lines: "Product designer, Acme Ltd", then the date range in muted text |
+| Plus icon on every "Add" button, coloured primary | Too many blue elements; at most one primary per screen | Add buttons are ghost buttons with a plain label, for example "Add experience". The editor has no primary button. |
+| Custom date picker popover | Heavy for picking a month | Two native selects (month, year). They're keyboard-friendly, native on phones, and the month is optional for year-only dates. |
+| Toast "Saved!" after every keystroke | Noisy, and the work is already saved | A quiet "Saved" status with a check icon in the header. It changes to a danger message only if the browser refuses to store data. |
+| Character counters under every field | Decoration with no decision attached | Removed. Length guidance moves to the Phase 3 ATS check. |

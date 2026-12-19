@@ -1,0 +1,160 @@
+import { z } from "zod"
+
+// CV data model. Strings may be empty so drafts can be saved at any time;
+// cvIssues() reports what the user still needs to fix.
+
+export const TEMPLATE_IDS = ["classic", "compact", "spacious"] as const
+
+const id = z.string().min(1).max(64)
+const text = (max: number) => z.string().max(max)
+
+/** "" (not set), "YYYY", or "YYYY-MM". */
+export const yearMonthSchema = z.string().regex(/^(\d{4}(-(0[1-9]|1[0-2]))?)?$/, "Use a year, or a month and year")
+
+// Bullets carry ids so drag-and-drop and change tracking stay stable when they move.
+export const lineItemSchema = z.object({ id, text: text(1000) })
+
+const dateRange = { start: yearMonthSchema, end: yearMonthSchema, current: z.boolean() }
+
+export const linkSchema = z.object({ id, label: text(60), url: text(300) })
+
+export const basicsSchema = z.object({
+  name: text(120),
+  headline: text(160),
+  email: text(200),
+  phone: text(40),
+  location: text(120),
+  links: z.array(linkSchema).max(10),
+})
+
+export const experienceSchema = z.object({
+  id,
+  company: text(120),
+  title: text(120),
+  location: text(120),
+  ...dateRange,
+  bullets: z.array(lineItemSchema).max(30),
+})
+
+export const educationSchema = z.object({
+  id,
+  institution: text(160),
+  degree: text(120),
+  field: text(120),
+  ...dateRange,
+  details: z.array(lineItemSchema).max(20),
+})
+
+export const skillGroupSchema = z.object({ id, name: text(60), items: z.array(text(80)).max(60) })
+
+export const certificationSchema = z.object({ id, name: text(160), issuer: text(120), date: yearMonthSchema })
+
+export const projectSchema = z.object({
+  id,
+  name: text(120),
+  description: text(600),
+  bullets: z.array(lineItemSchema).max(20),
+  link: text(300),
+})
+
+export const metaSchema = z.object({
+  id,
+  name: text(120),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  templateId: z.enum(TEMPLATE_IDS),
+  targetJob: z.object({ title: text(160), company: text(120).optional() }).optional(),
+})
+
+export const cvSchema = z.object({
+  meta: metaSchema,
+  basics: basicsSchema,
+  summary: text(2000),
+  experience: z.array(experienceSchema).max(30),
+  education: z.array(educationSchema).max(20),
+  skills: z.array(skillGroupSchema).max(20),
+  certifications: z.array(certificationSchema).max(30),
+  projects: z.array(projectSchema).max(20),
+})
+
+export type Cv = z.infer<typeof cvSchema>
+export type LineItem = z.infer<typeof lineItemSchema>
+export type Link = z.infer<typeof linkSchema>
+export type Experience = z.infer<typeof experienceSchema>
+export type Education = z.infer<typeof educationSchema>
+export type SkillGroup = z.infer<typeof skillGroupSchema>
+export type Certification = z.infer<typeof certificationSchema>
+export type Project = z.infer<typeof projectSchema>
+
+export const newId = () => crypto.randomUUID()
+
+export function emptyCv(name = "Untitled CV", now = new Date().toISOString()): Cv {
+  return {
+    meta: { id: newId(), name, createdAt: now, updatedAt: now, templateId: "classic" },
+    basics: { name: "", headline: "", email: "", phone: "", location: "", links: [] },
+    summary: "",
+    experience: [],
+    education: [],
+    skills: [],
+    certifications: [],
+    projects: [],
+  }
+}
+
+export const emptyExperience = (): Experience => ({
+  id: newId(), company: "", title: "", location: "", start: "", end: "", current: false, bullets: [],
+})
+export const emptyEducation = (): Education => ({
+  id: newId(), institution: "", degree: "", field: "", start: "", end: "", current: false, details: [],
+})
+export const emptyLineItem = (): LineItem => ({ id: newId(), text: "" })
+
+/** Compares two non-empty dates. When either is year-only, only the years are compared. */
+export function compareYearMonth(a: string, b: string) {
+  if (a.length === 4 || b.length === 4) return Number(a.slice(0, 4)) - Number(b.slice(0, 4))
+  return a < b ? -1 : a > b ? 1 : 0
+}
+
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const
+
+/** "2021-03" → "Mar 2021", "2021" → "2021", "" → "". */
+export function formatYearMonth(value: string) {
+  if (value.length !== 7) return value
+  return `${MONTHS[Number(value.slice(5, 7)) - 1]} ${value.slice(0, 4)}`
+}
+
+/** One consistent format everywhere (design.md section 10): "Mar 2021 – Jun 2024", "Mar 2021 – Present". */
+export function formatDateRange({ start, end, current }: { start: string; end: string; current: boolean }) {
+  const to = current ? "Present" : formatYearMonth(end)
+  return [formatYearMonth(start), to].filter(Boolean).join(" – ")
+}
+
+export type CvIssue = { path: string; message: string }
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const URLISH = /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/
+
+function dateRangeIssues(path: string, r: { start: string; end: string; current: boolean }): CvIssue[] {
+  if (!r.start && (r.end || r.current)) return [{ path: `${path}.start`, message: "Add a start date." }]
+  if (!r.start || r.current) return []
+  if (!r.end) return [{ path: `${path}.end`, message: "Add an end date, or turn on Present." }]
+  if (compareYearMonth(r.end, r.start) < 0)
+    return [{ path: `${path}.end`, message: "The end date is before the start date. Choose a later end date." }]
+  return []
+}
+
+/** Problems the user should fix. Paths use entry ids, not indexes, so they survive reordering. */
+export function cvIssues(cv: Cv): CvIssue[] {
+  const issues: CvIssue[] = []
+  const { basics } = cv
+  if (!basics.name.trim())
+    issues.push({ path: "basics.name", message: "Add your full name. It appears at the top of your CV." })
+  if (basics.email.trim() && !EMAIL.test(basics.email.trim()))
+    issues.push({ path: "basics.email", message: "Enter an email address like name@example.com." })
+  for (const link of basics.links)
+    if (link.url.trim() && !URLISH.test(link.url.trim()))
+      issues.push({ path: `basics.links.${link.id}.url`, message: "Enter a web address like linkedin.com/in/your-name." })
+  for (const e of cv.experience) issues.push(...dateRangeIssues(`experience.${e.id}`, e))
+  for (const e of cv.education) issues.push(...dateRangeIssues(`education.${e.id}`, e))
+  return issues
+}
