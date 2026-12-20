@@ -40,9 +40,15 @@ export function BasicsSection() {
       <PhotoField />
 
       <div role="group" aria-labelledby="basics-links-label" className="flex flex-col gap-3 sm:col-span-2">
-        <p id="basics-links-label" className="text-small font-medium text-ink">
-          Links
-        </p>
+        <div className="flex flex-col gap-0.5">
+          <p id="basics-links-label" className="text-small font-medium text-ink">
+            Links
+          </p>
+          <p className="text-small text-ink-muted">
+            Your CV shows each link&apos;s name, for example LinkedIn, and opens the address when clicked. Leave the name empty to show
+            the address instead.
+          </p>
+        </div>
         {basics.links.map((link, index) => (
           <div key={link.id} className="grid grid-cols-[1fr_auto] items-end gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]">
             <div className="col-span-2 sm:col-span-1">

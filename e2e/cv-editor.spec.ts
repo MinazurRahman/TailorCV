@@ -172,7 +172,7 @@ test("adds a photo for the Profile template, and project links appear as links o
   }
   const paper = await showPaper()
   await expect(paper.getByRole("img", { name: "Profile photo" })).toBeVisible()
-  await expect(paper.getByRole("link", { name: "github.com/jane/trips" })).toHaveAttribute("href", "https://github.com/jane/trips")
+  await expect(paper.getByRole("link", { name: "Code" })).toHaveAttribute("href", "https://github.com/jane/trips")
 
   await page.reload()
   await expect(page.getByLabel("Full name")).toHaveValue("Jane Doe")

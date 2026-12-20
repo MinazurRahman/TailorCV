@@ -46,7 +46,7 @@ describe("buildTxt", () => {
       [
         "Jane Doe",
         "Senior product designer",
-        "jane@example.com | +44 7700 900123 | Leeds, UK | linkedin.com/in/jane",
+        "jane@example.com | +44 7700 900123 | Leeds, UK | LinkedIn: linkedin.com/in/jane",
         "",
         "Summary",
         "Designer with eight years of experience.",
@@ -164,19 +164,27 @@ describe("links", () => {
     for (const bad of ["javascript:alert(1)", "data:text/html,hi", "file:///etc/passwd", "not a link", ""]) expect(safeHref(bad), bad).toBeUndefined()
   })
 
-  it("links the email and profile links in the contact line, keeping the address visible", () => {
-    const contact = buildDocument(fullCv()).find((b) => b.kind === "contact")!
+  it("shows a profile link by its name, and spells the address out in plain text", () => {
+    const cv = fullCv()
+    const contact = buildDocument(cv).find((b) => b.kind === "contact")!
     expect(contact.parts).toContainEqual({ text: "jane@example.com", href: "mailto:jane@example.com" })
-    expect(contact.parts).toContainEqual({ text: "linkedin.com/in/jane", href: "https://linkedin.com/in/jane/" })
-    expect(contact.parts!.map((p) => p.text).join("")).toBe(contact.text)
+    expect(contact.parts).toContainEqual({ text: "LinkedIn", href: "https://linkedin.com/in/jane/" })
+    expect(contact.text).toContain("LinkedIn: linkedin.com/in/jane")
+
+    cv.basics.links[0].label = ""
+    const unnamed = buildDocument(cv).find((b) => b.kind === "contact")!
+    expect(unnamed.parts).toContainEqual({ text: "linkedin.com/in/jane", href: "https://linkedin.com/in/jane/" })
   })
 
   it("shows a project's live and code links, and never links an unsafe address", () => {
     const cv = fullCv()
     cv.projects = [{ id: "p1", name: "Trip planner", description: "", bullets: [], link: "trips.example.com", repo: "github.com/jane/trips" }]
     const meta = buildDocument(cv).find((b) => b.kind === "meta" && b.text.includes("trips"))!
-    expect(meta.text).toBe("trips.example.com | github.com/jane/trips")
-    expect(meta.parts!.filter((p) => p.href).map((p) => p.href)).toEqual(["https://trips.example.com/", "https://github.com/jane/trips"])
+    expect(meta.text).toBe("Live site: trips.example.com | Code: github.com/jane/trips")
+    expect(meta.parts!.filter((p) => p.href)).toEqual([
+      { text: "Live site", href: "https://trips.example.com/" },
+      { text: "Code", href: "https://github.com/jane/trips" },
+    ])
 
     cv.projects[0].link = "javascript:alert(1)"
     cv.projects[0].repo = undefined

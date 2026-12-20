@@ -10,8 +10,10 @@ export type Gap = "none" | "entry" | "section"
 /** A piece of a line; with `href` it becomes a clickable link in the preview, DOCX and PDF. */
 export type Part = { text: string; href?: string }
 /**
- * `text` is always the full line, which TXT, matching and pagination use. `parts`, when present,
- * splits the same text into plain and linked pieces. A photo block carries its image in `src`.
+ * `text` is the line as plain text, which TXT and matching use. `parts`, when present, is how the
+ * preview, DOCX and PDF draw it: a link shows its name ("LinkedIn") and keeps the address in `href`,
+ * while `text` spells the address out ("LinkedIn: linkedin.com/in/…") so plain text loses nothing.
+ * A photo block carries its image in `src`.
  */
 export type Block = { kind: BlockKind; text: string; gap: Gap; parts?: Part[]; src?: string }
 
@@ -43,13 +45,19 @@ export function safeHref(value: string): string | undefined {
 }
 
 type Line = { text: string; parts: Part[] }
+type Piece = { text: string; href?: string; label?: string }
 
-/** Pieces joined by " | ", each one linked when it has a safe address. */
-function linkedLine(pieces: Part[]): Line | null {
-  const kept = pieces.map((p) => ({ ...p, text: clean(p.text) })).filter((p) => p.text)
+/**
+ * Pieces joined by " | ". A piece with a name and a safe address shows the name as a link; without
+ * a name it shows the address itself. An unsafe address is never linked.
+ */
+function linkedLine(pieces: Piece[]): Line | null {
+  const kept = pieces.map((p) => ({ ...p, text: clean(p.text), label: clean(p.label ?? "") })).filter((p) => p.text)
   if (!kept.length) return null
-  const parts = kept.flatMap((p, i): Part[] => (i ? [{ text: " | " }, p] : [p]))
-  return { text: parts.map((p) => p.text).join(""), parts }
+  const shown = kept.map((p): Part => (p.href ? { text: p.label && p.href ? p.label : p.text, href: p.href } : { text: p.text }))
+  const parts = shown.flatMap((p, i): Part[] => (i ? [{ text: " | " }, p] : [p]))
+  const text = kept.map((p) => (p.label && p.href ? `${p.label}: ${p.text}` : p.text)).join(" | ")
+  return { text, parts }
 }
 
 type Entry = Block[]
@@ -75,7 +83,7 @@ export function buildDocument(cv: Cv): Block[] {
     { text: basics.email, href: EMAIL.test(clean(basics.email)) ? safeHref(basics.email) : undefined },
     { text: basics.phone },
     { text: basics.location },
-    ...basics.links.map((l) => ({ text: displayUrl(l.url), href: safeHref(l.url) })),
+    ...basics.links.map((l) => ({ text: displayUrl(l.url), href: safeHref(l.url), label: l.label })),
   ])
   if (contact) blocks.push({ kind: "contact", ...contact, gap: "none" })
 
@@ -117,10 +125,14 @@ export function buildDocument(cv: Cv): Block[] {
   section(
     "Projects",
     cv.projects.map((p) =>
-      entry(p.name, linkedLine([{ text: displayUrl(p.link), href: safeHref(p.link) }, { text: displayUrl(p.repo ?? ""), href: safeHref(p.repo ?? "") }]), [
-        { kind: "paragraph", text: p.description },
-        ...p.bullets.map((b) => ({ kind: "bullet" as const, text: b.text })),
-      ])
+      entry(
+        p.name,
+        linkedLine([
+          { text: displayUrl(p.link), href: safeHref(p.link), label: "Live site" },
+          { text: displayUrl(p.repo ?? ""), href: safeHref(p.repo ?? ""), label: "Code" },
+        ]),
+        [{ kind: "paragraph", text: p.description }, ...p.bullets.map((b) => ({ kind: "bullet" as const, text: b.text }))]
+      )
     )
   )
   // Skills and certifications read as a tight list, not separate entries.
