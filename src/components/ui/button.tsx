@@ -19,6 +19,7 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-9 px-3.5 pointer-coarse:h-11",
+        lg: "h-11 px-5 text-panel",
         compact: "h-8 px-3 text-small pointer-coarse:h-11",
         icon: "size-9 pointer-coarse:size-11",
         "icon-compact": "size-8 pointer-coarse:size-11",

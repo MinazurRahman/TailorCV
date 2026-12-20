@@ -33,44 +33,11 @@ function PaperHeading({ children }: { children: React.ReactNode }) {
 /** The hero: the job's requirements, the score, the paper with matches marked, and one change to decide on. */
 export function WorkspaceIllustration() {
   return (
-    <div aria-hidden className="grid gap-3 text-small sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-      <div className="flex flex-col gap-3">
-        <div className={cn(panel, "flex flex-col gap-2.5 p-3")}>
-          <p className="font-medium text-ink">Senior product designer, Northwind</p>
-          <div className="flex flex-col gap-1.5">
-            <p className="text-ink-muted">Matched (3)</p>
-            <div className="flex flex-wrap gap-1.5">
-              <Chip kind="matched">Figma</Chip>
-              <Chip kind="matched">User research</Chip>
-              <Chip kind="matched">Prototyping</Chip>
-            </div>
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <p className="text-ink-muted">Missing (1)</p>
-            <div>
-              <Chip kind="missing">Design systems</Chip>
-            </div>
-            <p className="text-ink-muted">Add these only if they are true for you.</p>
-          </div>
-        </div>
-        <div className={cn(panel, "flex flex-col gap-2 p-3")}>
-          <p className="font-medium text-ink">Match score</p>
-          <div className="flex items-center gap-3">
-            <p className="text-section font-semibold text-ink tabular-nums">
-              <span className="text-ink-muted">54</span>
-              <span className="px-1.5 text-ink-muted">→</span>78
-            </p>
-            <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-sunken">
-              <div className="h-full w-[78%] rounded-full bg-ink" />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="rounded-paper bg-paper px-5 py-4 font-paper text-[11px] leading-[1.4] text-paper-ink shadow-paper sm:row-span-2">
+    <div aria-hidden className="relative text-small sm:pb-24">
+      <div className="rounded-paper bg-paper px-6 py-5 font-paper text-[11px] leading-[1.4] text-paper-ink shadow-paper sm:ml-auto sm:w-[74%]">
         <p className="text-[15px] font-bold">Jane Doe</p>
         <p>Product designer</p>
-        <p>jane@example.com | Leeds, UK</p>
+        <p>jane@example.com | Leeds, UK | linkedin.com/in/jane</p>
         <PaperHeading>Summary</PaperHeading>
         <p className="mt-1">
           Product designer with eight years in B2B software, running <Mark>user research</Mark> and shipping onboarding work.
@@ -95,16 +62,33 @@ export function WorkspaceIllustration() {
           </li>
           <li>Designed email and landing pages for retail clients</li>
         </ul>
-        <PaperHeading>Education</PaperHeading>
-        <p className="mt-1 font-bold">BA Graphic Design, University of Leeds</p>
-        <p>2014 – 2017</p>
         <PaperHeading>Skills</PaperHeading>
         <p className="mt-1">
           Design: <Mark>Figma</Mark>, <Mark>Prototyping</Mark>, Sketch, Accessibility
         </p>
       </div>
 
-      <ChangeStill className="sm:col-start-1" />
+      {/* Layers on the desk: they overlap the paper's edges, so they take the popover shadow. */}
+      <div className={cn(panel, "mt-3 flex flex-col gap-2.5 p-3 sm:absolute sm:top-[22%] sm:left-0 sm:mt-0 sm:w-[46%] sm:shadow-popover")}>
+        <p className="font-medium text-ink">Senior product designer, Northwind</p>
+        <div className="flex flex-wrap gap-1.5">
+          <Chip kind="matched">Figma</Chip>
+          <Chip kind="matched">User research</Chip>
+          <Chip kind="matched">Prototyping</Chip>
+          <Chip kind="missing">Design systems</Chip>
+        </div>
+        <div className="flex items-center gap-3 border-t border-line pt-2.5">
+          <p className="text-ink-muted">Match score</p>
+          <p className="text-panel font-semibold text-ink tabular-nums">
+            <span className="text-ink-muted">54</span>
+            <span className="px-1 text-ink-muted">→</span>78
+          </p>
+          <div className="h-1 flex-1 overflow-hidden rounded-full bg-surface-sunken">
+            <div className="h-full w-[78%] rounded-full bg-ink" />
+          </div>
+        </div>
+      </div>
+      <ChangeStill className="hidden shadow-popover sm:absolute sm:right-[8%] sm:bottom-0 sm:flex sm:w-[60%]" />
     </div>
   )
 }

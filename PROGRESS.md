@@ -106,6 +106,13 @@
     - In the browser: a photo plus the Profile template, and a project code link on the paper.
     - The tailor request never contains the photo.
 
+- **Landing page v3 (requested: "bland, too much text"):**
+  - About half the words.
+  - Hero: a 56 px display headline and a layered desk still (CV paper behind a job card with match score, plus a change row).
+  - Interactive How it works tabs; icon rows for When it helps and Privacy; an ink band for the two promises.
+  - FAQ in an accordion and a closing call-to-action band. No gradients or entrance animations.
+  - Plan and review: `docs/design-plan.md`.
+
 ## Current phase
 
 Phase 8: deployed to https://tailorcv-tau.vercel.app (Vercel project `tailorcv`, deploys on push to `main`). Live checks passed: every route returns 200; CSP with a nonce, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, COOP and X-Frame-Options are on every page; API responses are `no-store`; AI routes refuse requests without a session (401); a bad Turnstile token gets 403 and no cookie; `security.txt` is served; creating, editing and exporting a CV works with no console or CSP errors.

@@ -449,3 +449,45 @@ The request: people's CVs carry links (LinkedIn, GitHub, portfolio, a project's 
 | Section 10: no images | The user asked for photo templates | Opt-in only. The photo is an inline image in its own paragraph (never floating, in a header or a text box), so reading order and the single column are unchanged. The three original templates never show it. The ATS check warns whenever a photo is shown, and the editor says many UK, US and Canadian employers prefer no photo. |
 | Section 10: templates differ only in spacing, headings and name size | The Profile templates add a photo and header alignment | Kept as small as that: same fonts, same single column, same headings |
 | Black text on white | Word's default hyperlink style is blue | Links stay black, underlined |
+
+---
+
+## Landing page v3 (requested: "bland, too much text")
+
+### Plan
+
+- **Less reading, more product:** every section loses roughly half its words. Explanations move into product stills and components people can use.
+- **Hero:** a larger display size on desktop (56 px), one sentence of sub-copy, three short facts with check icons under the buttons. The proof becomes a layered desk: the CV paper behind, with the requirements card, match score and a change row overlapping its edges like sheets on a desk (popover shadow, because they sit above the paper).
+- **How it works:** a real Tabs component. Three numbered steps on the left (a real sequence), and the selected step's still large on the right. One sentence per step.
+- **When it helps:** four situations, each with a line icon on a soft blue square, a title and one short line.
+- **Promise:** a full-width ink band (`--ink` fill, `--canvas` text) so the page has one strong change of rhythm. The two evidence stills sit on it.
+- **Privacy:** three icon facts in a row instead of a paragraph.
+- **FAQ:** the existing Accordion; questions only until opened.
+- **Closing:** a `--primary-soft` band with the headline and the primary button. It's the only other primary button, a full page away from the hero's.
+
+```
+[nav]
+H1 (56) ................  [ paper (back) ........... ]
+one sentence             [req card]       [ match ]
+[Tailor my CV] link      [   change row overlapping  ]
+✓ Free  ✓ No account  ✓ PDF or Word
+---------------------------------------------------------
+How it works   (1) Add your CV      | [ large still ]
+               (2) Paste the job    |
+               (3) Review, download |
+---------------------------------------------------------
+When it helps  [icon] title  [icon] title  [icon] ...
+=========== ink band: two promises with stills ==========
+Privacy: [lock] [no account] [delete]
+FAQ accordion
+[ primary-soft band: Start with the CV you have  (button) ]
+```
+
+### Review against design.md
+
+| First pass | Problem | Change |
+|---|---|---|
+| A blue gradient behind the hero | Section 2 bans gradients | Solid canvas; depth comes from overlapping layers instead |
+| Fade-in on each section as you scroll | Section 6 bans scroll reveals | No entrance motion. The only motion is the tab switch, which answers a click |
+| Icon cards for "When it helps" | The card kit | No card boxes: an icon square, then text on the page |
+| A dark band | "Dark page with one bright accent" | It's one band, in the ink slate, with no neon accent; the page stays light |

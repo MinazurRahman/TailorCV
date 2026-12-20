@@ -91,6 +91,9 @@
   --font-paper: var(--font-arimo), Arial, Helvetica, sans-serif;
 
   /* Type scale: design.md section 3 */
+  --text-display: 56px;
+  --text-display--line-height: 60px;
+  --text-display--letter-spacing: -0.025em;
   --text-hero: 44px;
   --text-hero--line-height: 52px;
   --text-hero--letter-spacing: -0.02em;
