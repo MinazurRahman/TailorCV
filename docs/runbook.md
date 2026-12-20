@@ -20,6 +20,8 @@ All are server-only except `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (public by design). 
 
 ## Deploy checklist
 
+Production is https://tailorcv-tau.vercel.app (Vercel project `tailorcv`). Pushing to `main` deploys it. Don't run `vercel deploy` from a local checkout: the CLI's default ignore list drops folders named `CVS`, and on Windows that also drops `src/app/(app)/cvs`, so the My CVs pages return 404. Git deploys clone the repo and aren't affected.
+
 1. Vercel → Project → Settings → Environment Variables (Production): `AI_PROVIDER`, the provider key, both Upstash variables, both Turnstile keys, `SESSION_SECRET`.
 2. Cloudflare → Turnstile → TailorCV → Hostnames: add the production domain.
 3. Groq ZDR on (above).
