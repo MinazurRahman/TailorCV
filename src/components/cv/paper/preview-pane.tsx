@@ -27,11 +27,13 @@ export function PreviewPane({
   controls,
   onPageCount,
   highlight,
+  changed,
 }: {
   cv: Cv
   controls?: boolean
   onPageCount?: (n: number) => void
   highlight?: string[]
+  changed?: Set<string>
 }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState(1)
@@ -107,7 +109,7 @@ export function PreviewPane({
         )}
       </div>
       <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-auto bg-canvas p-6">
-        <CvPaper cv={cv} zoom={scale} onPageCount={handlePageCount} highlight={highlight} />
+        <CvPaper cv={cv} zoom={scale} onPageCount={handlePageCount} highlight={highlight} changed={changed} />
       </div>
     </div>
   )

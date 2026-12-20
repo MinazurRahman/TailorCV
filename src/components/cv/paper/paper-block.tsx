@@ -11,13 +11,17 @@ export function PaperBlock({
   template,
   measuring,
   highlight,
+  changed,
 }: {
   block: Block
   template: Template
   measuring?: boolean
   /** Job keywords to mark on the paper, like a highlighter pen. */
   highlight?: RegExp | null
+  /** Shade the text as an accepted change. Background only, like the marks, so layout never shifts. */
+  changed?: boolean
 }) {
+  const shade = changed ? "bg-paper-changed box-decoration-clone" : undefined
   const s = blockStyle(block.kind, template)
   const box: CSSProperties = { paddingTop: `${template.gapPt[block.gap]}pt`, paddingBottom: `${s.afterPt}pt` }
   const text: CSSProperties = {
@@ -36,7 +40,9 @@ export function PaperBlock({
           {"•"}
         </span>
         <span>
-          <Marked text={block.text} pattern={highlight} />
+          <span className={shade}>
+            <Marked text={block.text} pattern={highlight} />
+          </span>
         </span>
       </Item>
     )
@@ -59,7 +65,9 @@ export function PaperBlock({
   return (
     <div style={box}>
       <p style={text}>
-        <Marked text={block.text} pattern={highlight} />
+        <span className={shade}>
+          <Marked text={block.text} pattern={highlight} />
+        </span>
       </p>
     </div>
   )

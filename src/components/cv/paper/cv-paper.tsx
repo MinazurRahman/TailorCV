@@ -16,11 +16,14 @@ export function CvPaper({
   zoom,
   onPageCount,
   highlight,
+  changed,
 }: {
   cv: Cv
   zoom: number
   onPageCount?: (pages: number) => void
   highlight?: string[]
+  /** Text of blocks to shade as changed, for reviewing tailoring. */
+  changed?: Set<string>
 }) {
   const pattern = useMemo(() => highlightPattern(highlight ?? []), [highlight])
   const blocks = useMemo(() => buildDocument(cv), [cv])
@@ -77,7 +80,7 @@ export function CvPaper({
                 {blocks.length === 0 ? (
                   <p className="pt-24 text-center font-sans text-body text-ink-muted">Your CV appears here as you fill it in.</p>
                 ) : (
-                  <PageBlocks blocks={indexes.map((i) => blocks[i])} template={template} highlight={pattern} />
+                  <PageBlocks blocks={indexes.map((i) => blocks[i])} template={template} highlight={pattern} changed={changed} />
                 )}
               </article>
               {pages.length > 1 && (
@@ -94,11 +97,21 @@ export function CvPaper({
 }
 
 /** Renders a page's blocks, wrapping runs of bullets in a real list. */
-function PageBlocks({ blocks, template, highlight }: { blocks: Block[]; template: Template; highlight: RegExp | null }) {
+function PageBlocks({
+  blocks,
+  template,
+  highlight,
+  changed,
+}: {
+  blocks: Block[]
+  template: Template
+  highlight: RegExp | null
+  changed?: Set<string>
+}) {
   const out: React.ReactNode[] = []
   for (let i = 0; i < blocks.length; i++) {
     if (blocks[i].kind !== "bullet") {
-      out.push(<PaperBlock key={i} block={blocks[i]} template={template} highlight={highlight} />)
+      out.push(<PaperBlock key={i} block={blocks[i]} template={template} highlight={highlight} changed={changed?.has(blocks[i].text)} />)
       continue
     }
     const start = i
@@ -106,7 +119,7 @@ function PageBlocks({ blocks, template, highlight }: { blocks: Block[]; template
     out.push(
       <ul key={start} className="m-0 list-none p-0">
         {blocks.slice(start, i + 1).map((b, j) => (
-          <PaperBlock key={j} block={b} template={template} highlight={highlight} />
+          <PaperBlock key={j} block={b} template={template} highlight={highlight} changed={changed?.has(b.text)} />
         ))}
       </ul>
     )

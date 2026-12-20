@@ -8,6 +8,7 @@ import { ExportPanel } from "@/components/cv/export/export-panel"
 import { PreviewPane } from "@/components/cv/paper/preview-pane"
 import { WorkspaceFrame, WorkspaceSkeleton } from "@/components/cv/workspace-frame"
 import { applyChanges } from "@/lib/ai/changes"
+import { buildDocument } from "@/lib/export/document"
 import { matchCv } from "@/lib/match/score"
 import { useCvStore, useCvStoreHydrated } from "@/store/cvs"
 import { useTailorHydrated, useTailorStore, type TailorSession } from "@/store/tailor"
@@ -37,6 +38,12 @@ export function TailorWorkspace() {
     () => (source && session.changes ? applyChanges(source, acceptedChanges(session.changes, session.decisions)) : source),
     [source, session.changes, session.decisions]
   )
+  // Lines on the paper that accepted changes rewrote: text that isn't in the original CV.
+  const changed = useMemo(() => {
+    if (!source || !preview || preview === source) return undefined
+    const original = new Set(buildDocument(source).map((b) => b.text))
+    return new Set(buildDocument(preview).flatMap((b) => (original.has(b.text) ? [] : [b.text])))
+  }, [source, preview])
   const before = useMemo(() => (source && session.analysis ? matchCv(source, session.analysis) : null), [source, session.analysis])
   const after = useMemo(() => (preview && session.analysis ? matchCv(preview, session.analysis) : null), [preview, session.analysis])
 
@@ -98,7 +105,12 @@ export function TailorWorkspace() {
           <div className="flex h-full min-h-0 flex-col">
             {shownMatch && <MatchPanel match={shownMatch} before={step === 2 ? before?.score : undefined} />}
             <div className="min-h-0 flex-1">
-              <PreviewPane cv={shown} highlight={shownMatch?.matched.map((k) => k.term)} onPageCount={step === 3 ? setPageCount : undefined} />
+              <PreviewPane
+                cv={shown}
+                highlight={shownMatch?.matched.map((k) => k.term)}
+                changed={step === 2 ? changed : undefined}
+                onPageCount={step === 3 ? setPageCount : undefined}
+              />
             </div>
           </div>
         ) : null

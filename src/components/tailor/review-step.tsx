@@ -67,7 +67,7 @@ export function ReviewStep({ source, changes }: { source: Cv; changes: ReviewedC
         </Button>
       </div>
       {changes.some((c) => c.suspicious) && (
-        <p className="px-4 pt-3 text-small text-ink-muted sm:px-6">Accept all skips flagged changes. Review each flagged change on its own.</p>
+        <p className="px-4 pt-3 text-small text-ink-muted sm:px-6">Accepted changes are shaded green on the CV. Accept all skips flagged changes; review each flagged change on its own.</p>
       )}
 
       {changes.length === 0 ? (
