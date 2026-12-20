@@ -8,7 +8,11 @@ import { zipBombDocx } from "../src/test/zip"
 
 // Tests that call the AI need Redis in production builds; the file-safety tests run everywhere.
 const needsAi = () => test.skip(!!process.env.E2E_PROD && !process.env.UPSTASH_REDIS_REST_URL, "AI routes need Redis in production builds")
-test.beforeEach(({}, info) => test.skip(info.project.name !== "desktop", "file handling is the same on every screen size"))
+test.beforeEach(async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "file handling is the same on every screen size")
+  // Consent itself is covered in privacy.spec.ts.
+  await page.addInitScript(() => localStorage.setItem("tailorcv:ai-consent", "v1:mock"))
+})
 
 const fixture = (name: string) => join(process.cwd(), "e2e", "fixtures", name)
 

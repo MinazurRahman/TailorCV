@@ -70,9 +70,20 @@
     - **e2e:** success, the scanned file, not-a-CV text, and every hostile file (with zero AI calls). The file-safety e2e tests also pass against the production build under the strict CSP.
   - **Real Groq results:** the two-column PDF and the DOCX parsed word for word, with correct dates and "Present".
 
+- **Phase 7: Landing, privacy, consent, help, SEO.**
+  - **Landing page:** hero with an HTML-built still of the review screen, How it works (3 steps), the ATS and truthfulness promise, privacy summary, FAQ, footer. No stats, logos or testimonials.
+  - **`/privacy`:** plain language, written from `docs/privacy-notes.md`.
+  - **Provider terms:** checked on the providers' own pages (2026-12-19), with quotes and links in the notes.
+  - **Consent:** a dialog before the first AI action states what is sent, to whom, and the provider's own terms. It's stored per version and provider; "Don't show again" uses localStorage, otherwise the session. It's keyboard operable, and declining sends nothing.
+  - **Settings:** "Export all my data" (JSON), "Delete all my data" (confirm dialog; removes every `tailorcv:` key), "Ask before using AI again", and the unencrypted-data warning.
+  - **`/help`:** how tailoring works, what ATS-friendly means, reviewing changes, FAQ.
+  - **SEO and errors:** metadata, Open Graph plus a generated OG image, `sitemap.xml`, `robots.txt`, a 404, and error pages in the product voice.
+  - **OpenRouter:** now requests `data_collection: "deny"`.
+  - **Lighthouse accessibility:** 100 on `/`, `/privacy`, `/cvs`, `/tailor`, `/settings`, `/help` and `/cvs/import` (production build).
+
 ## Current phase
 
-Waiting for review of Phase 6.
+Waiting for review of Phase 7.
 
 ## Decisions
 
@@ -138,10 +149,18 @@ Waiting for review of Phase 6.
 | An imported CV keeps a `meta.imported` note until "I've checked it" | The review prompt survives reloads, and the field is optional, so no migration is needed. |
 | Parse prompt v2 states the skills shape | Groq returned each skill as an empty group; the server also repairs that shape. |
 | PDF and DOCX libraries load only inside the extraction worker | They're never in the main bundle (Phase 8 asks for this). |
+| Consent is checked in the shared AI-call hook | Every AI action (analyze, suggest, import) passes through one place, so none can skip it. |
+| Gemini's unpaid tier is documented as unsuitable | Google's terms allow human review and product use, and say not to send personal information. |
+| Privacy copy states Groq's 30-day abuse-log retention | SECURITY.md 2.5: never claim more privacy than the provider gives. The wording becomes stronger once Zero Data Retention is on. |
+| Help lives in the app shell; Privacy is a public page | The sidebar links to Help; Privacy is linked from the landing page, the footer, the consent dialog and Settings. |
+| Landing illustration shows a faithful rewrite | The first draft showed the AI adding an outcome, which is exactly what the product forbids. |
+| Removed decoration: the frame around the hero illustration | A box around boxes. |
 | GitHub secret scanning: the repository is public, so scanning and push protection are on by default at no cost | Confirm under Settings → Code security. The pre-commit hook and CI gitleaks cover local and CI. |
 
 ## Open questions
 
+- **Groq Zero Data Retention:** please turn it on in the Groq console (Settings → Data Controls). Then Groq keeps nothing, and the wording in `src/lib/ai/providers-info.ts` should change to say so.
+- **Phase 8 needs a public security contact** for `/.well-known/security.txt` (an email address or URL). Which should it be?
 - The Groq and Gemini keys were pasted into chat. Consider rotating both in their consoles and updating `.env.local` (see `docs/runbook.md`).
 - Known limit of the heuristics: subtle verb upgrades that aren't on the responsibility list (for example "helped with" → "conducted") aren't flagged. Every change still needs the person's explicit decision, and the review screen says so.
 - The Turnstile widget currently allows `localhost` only. The Vercel domain gets added at deploy (Phase 8).

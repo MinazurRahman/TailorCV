@@ -23,7 +23,8 @@ export function JobStep({ cvs, source, match }: { cvs: Cv[]; source: Cv | undefi
   const wait = useCountdown(ai.retryAt)
   // Progress list position: 0 while analyzing the job, 2 while rewriting (matching is instant).
   const [task, setTask] = useState<"analyze" | "suggest" | null>(null)
-  const runningStep = task === "analyze" ? 0 : task === "suggest" ? 2 : null
+  // Only while a request is really running, not while the consent dialog is open.
+  const runningStep = !ai.running ? null : task === "analyze" ? 0 : task === "suggest" ? 2 : null
 
   if (cvs.length === 0)
     return (

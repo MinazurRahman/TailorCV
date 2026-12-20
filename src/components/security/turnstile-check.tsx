@@ -4,7 +4,7 @@ import Script from "next/script"
 import { useEffect, useRef, useState } from "react"
 import { CircleAlert } from "lucide-react"
 import { postJson, type ApiFailure } from "@/lib/ai/client"
-import { useNonce } from "./nonce"
+import { useNonce } from "./client-config"
 
 // Cloudflare's always-pass test site key, used when no key is configured (local and CI).
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "1x00000000000000000000AA"

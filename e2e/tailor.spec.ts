@@ -47,6 +47,8 @@ async function seed(page: Page) {
     ([key, cv]) => {
       localStorage.clear()
       localStorage.setItem(key, JSON.stringify({ state: { cvs: { [cv.meta.id]: cv } }, version: 2 }))
+      // Consent itself is covered in privacy.spec.ts.
+      localStorage.setItem("tailorcv:ai-consent", "v1:mock")
     },
     ["tailorcv:cvs", sourceCv] as const
   )

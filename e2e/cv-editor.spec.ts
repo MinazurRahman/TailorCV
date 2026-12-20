@@ -22,7 +22,8 @@ async function pickDate(scope: Locator, label: string, month: string, year: stri
 
 test("build a CV from scratch, reload, and find it intact", async ({ page }) => {
   await newCvFromScratch(page)
-  await expect(page.getByRole("status")).toHaveText("Saved in this browser")
+  // Filtered by text: Next's dev indicator also uses role="status" ("Rendering...") on a cold start.
+  await expect(page.getByRole("status").filter({ hasText: "Saved in this browser" })).toBeVisible()
 
   await page.getByLabel("Full name").fill("Jane Doe")
   await page.getByLabel("Email").fill("jane@example.com")

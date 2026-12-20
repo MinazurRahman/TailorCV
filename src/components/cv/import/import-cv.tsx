@@ -42,6 +42,7 @@ export function ImportCv() {
 
     setState({ phase: "structuring", fileName: file.name })
     const result = await ai.call<ParseCvResponse>("/api/ai/parse-cv", { text: extracted.text })
+    if (!result && ai.wasCancelled()) return setState({ phase: "idle" })
     if (!result) return setState({ phase: "failed", fileName: file.name, text: extracted.text })
     useCvStore.getState().putCv(result.cv)
     toast.success("CV imported")
@@ -91,7 +92,10 @@ export function ImportCv() {
         </p>
       </div>
 
-      {busy && <ProgressList steps={STEPS} current={state.phase === "reading" ? 0 : 1} />}
+      {/* Not while the consent dialog is open: nothing is being sent then. */}
+      {(state.phase === "reading" || (state.phase === "structuring" && ai.running)) && (
+        <ProgressList steps={STEPS} current={state.phase === "reading" ? 0 : 1} />
+      )}
       {ai.gate}
 
       {state.phase === "failed" && (
