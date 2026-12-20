@@ -99,7 +99,7 @@ Everything runs on free tiers.
 
 ## Getting started
 
-**Prerequisites:** Node.js 20 or later.
+**Prerequisites:** Node.js 20 or later (CI uses Node 24).
 
 ```bash
 git clone https://github.com/MinazurRahman/TailorCV.git
