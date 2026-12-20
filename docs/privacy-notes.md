@@ -8,7 +8,7 @@ Provider terms were read on 2026-12-19. Re-check them when changing provider, an
 
 | localStorage / sessionStorage key | Contents |
 |---|---|
-| `tailorcv:cvs` | Every CV, in full, including the photo if one was added: a 320 px JPEG re-encoded in the browser, which drops camera and GPS metadata. The photo is never sent to the server, not even with the tailor request. |
+| `tailorcv:cvs` | Every CV, in full (including any cover letter, tracked application and the job analysis it was tailored for), including the photo if one was added: a 320 px JPEG re-encoded in the browser, which drops camera and GPS metadata. The photo is never sent to the server, not even with the tailor request. |
 | `tailorcv:tailor` | The current tailoring session: job text, job analysis, suggested changes, decisions |
 | `tailorcv:ai-consent` | `v<version>:<provider>` once the person agrees to AI use (localStorage if "Don't show again" was ticked, otherwise sessionStorage) |
 | `tailorcv:unreadable` | Stored CVs that no longer match the schema, kept rather than deleted |
@@ -26,6 +26,7 @@ Only when the person triggers an AI action, after consent and the bot check:
 | `/api/ai/analyze-job` | Job description text, optional job title and company | |
 | `/api/ai/tailor` | The CV and the job analysis, plus skills the person confirmed | The server strips name, email, phone, location and links before calling the model (`cvForModel`) |
 | `/api/ai/parse-cv` | Text extracted from an uploaded file | Contains whatever the CV contains, including contact details |
+| `/api/ai/cover-letter` | The CV (without its photo) and the job analysis stored with the tailored CV | As for tailoring, the model gets no name, contact details or links. The browser adds the greeting, the sign-off and the person's name. Each paragraph is checked for claims the CV doesn't support. |
 | `/api/session` | The Turnstile token | |
 
 The server keeps none of this text. Logs hold only time, route, status, duration, a hashed client key, an error code and the provider name (`src/lib/security/log.ts`, enforced by lint and a sentinel test).

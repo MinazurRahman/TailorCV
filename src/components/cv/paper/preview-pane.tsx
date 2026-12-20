@@ -28,8 +28,10 @@ export function PreviewPane({
   onPageCount,
   highlight,
   changed,
+  letter,
 }: {
   cv: Cv
+  letter?: boolean
   controls?: boolean
   onPageCount?: (n: number) => void
   highlight?: string[]
@@ -109,7 +111,7 @@ export function PreviewPane({
         )}
       </div>
       <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-auto bg-canvas p-6">
-        <CvPaper cv={cv} zoom={scale} onPageCount={handlePageCount} highlight={highlight} changed={changed} />
+        <CvPaper cv={cv} letter={letter} zoom={scale} onPageCount={handlePageCount} highlight={highlight} changed={changed} />
       </div>
     </div>
   )

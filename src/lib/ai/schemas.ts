@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { cvSchema, yearMonthSchema, type Cv } from "@/lib/schema/cv"
+import { jobAnalysisSchema, SENIORITY, type JobAnalysis } from "@/lib/schema/job"
 import { TEXT_LIMITS } from "@/lib/security/limits"
 
 // API boundary schemas. Inputs are strict (unknown keys rejected, SECURITY.md 3E).
@@ -8,20 +9,7 @@ import { TEXT_LIMITS } from "@/lib/security/limits"
 const term = z.string().trim().min(1).max(80)
 const terms = (max: number) => z.array(term).max(max)
 
-export const SENIORITY = ["entry", "mid", "senior", "lead", "executive", "unspecified"] as const
-
-export const jobAnalysisSchema = z.strictObject({
-  title: z.string().max(160),
-  company: z.string().max(120).optional(),
-  seniority: z.enum(SENIORITY),
-  requiredSkills: terms(40),
-  preferredSkills: terms(40),
-  responsibilities: z.array(z.string().trim().min(1).max(300)).max(30),
-  keywords: terms(60),
-  tools: terms(40),
-  softSkills: terms(30),
-})
-export type JobAnalysis = z.infer<typeof jobAnalysisSchema>
+export { SENIORITY, jobAnalysisSchema, type JobAnalysis }
 
 /** "Product designer at Northwind", without repeating a company the title already names. */
 export function roleLabel(title: string, company?: string) {
@@ -48,6 +36,8 @@ export const tailorInputSchema = z.strictObject({
 })
 
 export const parseCvInputSchema = z.strictObject({ text: z.string().min(1).max(TEXT_LIMITS.cvChars) })
+
+export const coverLetterInputSchema = z.strictObject({ cv: cvSchema, job: jobAnalysisSchema })
 
 // ---- Model outputs ----
 
@@ -135,3 +125,10 @@ export type ReviewedChange = {
 
 export type TailorResponse = { changes: ReviewedChange[]; tailoredCv: Cv; droppedChanges: number }
 export type ParseCvResponse = { cv: Cv; uncertain: string[] }
+
+/** Body paragraphs only: the greeting, sign-off and the person's name are added in the browser. */
+export const coverLetterOutputSchema = z.union([
+  z.object({ error: z.literal("not_a_cv") }),
+  z.object({ paragraphs: z.array(z.string().trim().min(1).max(1500)).min(2).max(6) }),
+])
+export type CoverLetterResponse = { paragraphs: { text: string; flags: string[] }[] }

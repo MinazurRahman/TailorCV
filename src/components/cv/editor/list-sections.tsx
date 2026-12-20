@@ -44,6 +44,7 @@ export function ExperienceSection() {
             helper="What you did and achieved. One or two lines each, starting with a verb."
             items={e.bullets}
             setItems={(change) => list.patchWith(e.id, (x) => ({ bullets: change(x.bullets) }))}
+            coach
           />
         </>
       )}
@@ -204,6 +205,7 @@ export function ProjectsSection() {
             label="Bullets"
             items={p.bullets}
             setItems={(change) => list.patchWith(p.id, (x) => ({ bullets: change(x.bullets) }))}
+            coach
           />
         </>
       )}

@@ -151,6 +151,7 @@ function RowActions({ cv, onRename, onDuplicate, onDelete }: { cv: Cv; onRename:
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
         <DropdownMenuItem render={<Link href={`/cvs/${cv.meta.id}`} />}>Open</DropdownMenuItem>
+        {cv.meta.targetJob && <DropdownMenuItem render={<Link href={`/cvs/${cv.meta.id}/cover-letter`} />}>Cover letter</DropdownMenuItem>}
         <DropdownMenuItem onClick={onRename}>Rename</DropdownMenuItem>
         <DropdownMenuItem onClick={onDuplicate}>Duplicate</DropdownMenuItem>
         <DropdownMenuItem variant="danger" onClick={onDelete}>Delete</DropdownMenuItem>

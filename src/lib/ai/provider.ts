@@ -1,6 +1,6 @@
 import { z } from "zod"
 
-export type AiTask = "analyze_job" | "tailor" | "parse_cv"
+export type AiTask = "analyze_job" | "tailor" | "parse_cv" | "cover_letter"
 
 export type ProviderRequest = {
   task: AiTask

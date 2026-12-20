@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test"
 const pages = [
   ["My CVs", "/cvs"],
   ["Tailor a CV", "/tailor"],
+  ["Applications", "/applications"],
   ["Settings", "/settings"],
   ["Help", "/help"],
 ] as const
@@ -60,7 +61,7 @@ for (const width of [360, 640, 768, 1024]) {
       }
       localStorage.setItem("tailorcv:cvs", JSON.stringify({ state: { cvs: { example: cv } }, version: 2 }))
     })
-    for (const path of ["/", "/privacy", "/cvs", "/cvs/example", "/cvs/example/export", "/cvs/import", "/tailor", "/settings", "/help", "/design-check"]) {
+    for (const path of ["/", "/privacy", "/cvs", "/cvs/example", "/cvs/example/export", "/cvs/import", "/cvs/example/cover-letter", "/tailor", "/applications", "/settings", "/help", "/design-check"]) {
       await page.goto(path)
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
       expect(overflow, path).toBeLessThanOrEqual(0)

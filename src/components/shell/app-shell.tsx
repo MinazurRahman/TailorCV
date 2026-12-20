@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Suspense, useState } from "react"
-import { CircleHelp, FilePenLine, FileText, Menu, Settings } from "lucide-react"
+import { CircleHelp, FilePenLine, FileText, Menu, Settings, SquareKanban } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
@@ -12,6 +12,7 @@ import { Logo } from "@/components/brand/logo"
 const navItems = [
   { href: "/cvs", label: "My CVs", icon: FileText },
   { href: "/tailor", label: "Tailor a CV", icon: FilePenLine },
+  { href: "/applications", label: "Applications", icon: SquareKanban },
   { href: "/settings", label: "Settings", icon: Settings },
   { href: "/help", label: "Help", icon: CircleHelp },
 ] as const

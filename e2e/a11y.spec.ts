@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
   }, cv)
 })
 
-const routes = ["/", "/privacy", "/cvs", "/cvs/a11y", "/cvs/a11y/export", "/cvs/import", "/tailor", "/settings", "/help", "/not-a-page"]
+const routes = ["/", "/privacy", "/cvs", "/cvs/a11y", "/cvs/a11y/export", "/cvs/import", "/cvs/a11y/cover-letter", "/tailor", "/applications", "/settings", "/help", "/not-a-page"]
 
 for (const path of routes) {
   test(`no axe violations on ${path}`, async ({ page }) => {

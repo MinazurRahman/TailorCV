@@ -72,11 +72,11 @@ function entry(title: string, meta: string | Line | null, lines: { kind: "paragr
   return blocks
 }
 
-export function buildDocument(cv: Cv): Block[] {
+/** Name, headline and contact line (with the photo on the Profile templates). Shared by the CV and its cover letter. */
+function headerBlocks(cv: Cv, photo: boolean): Block[] {
   const blocks: Block[] = []
   const { basics } = cv
-
-  if (TEMPLATES[cv.meta.templateId].photo && basics.photo) blocks.push({ kind: "photo", text: "", src: basics.photo, gap: "none" })
+  if (photo && TEMPLATES[cv.meta.templateId].photo && basics.photo) blocks.push({ kind: "photo", text: "", src: basics.photo, gap: "none" })
   if (clean(basics.name)) blocks.push({ kind: "name", text: clean(basics.name), gap: "none" })
   if (clean(basics.headline)) blocks.push({ kind: "headline", text: clean(basics.headline), gap: "none" })
   const contact = linkedLine([
@@ -86,6 +86,28 @@ export function buildDocument(cv: Cv): Block[] {
     ...basics.links.map((l) => ({ text: displayUrl(l.url), href: safeHref(l.url), label: l.label })),
   ])
   if (contact) blocks.push({ kind: "contact", ...contact, gap: "none" })
+  return blocks
+}
+
+/**
+ * The cover letter, in the CV's template so the two match: the same header, then a greeting, the
+ * body paragraphs and a sign-off with the person's name. The model never sees the name; it's added here.
+ */
+export function buildLetterDocument(cv: Cv): Block[] {
+  const body = (cv.coverLetter?.paragraphs ?? []).map(clean).filter(Boolean)
+  if (!body.length) return headerBlocks(cv, false)
+  const name = clean(cv.basics.name)
+  return [
+    ...headerBlocks(cv, false),
+    { kind: "paragraph", text: "Dear hiring manager,", gap: "section" },
+    ...body.map((text): Block => ({ kind: "paragraph", text, gap: "entry" })),
+    { kind: "paragraph", text: "Kind regards,", gap: "entry" },
+    ...(name ? [{ kind: "paragraph" as const, text: name, gap: "none" as const }] : []),
+  ]
+}
+
+export function buildDocument(cv: Cv): Block[] {
+  const blocks: Block[] = headerBlocks(cv, true)
 
   const section = (heading: (typeof SECTION_HEADINGS)[number], entries: Entry[]) => {
     const filled = entries.filter((e) => e.length > 0)

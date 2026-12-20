@@ -1,5 +1,5 @@
 import type { Cv } from "@/lib/schema/cv"
-import { buildDocument } from "./document"
+import { buildDocument, buildLetterDocument } from "./document"
 import { TEMPLATES } from "./templates"
 import { buildTxt } from "./txt"
 
@@ -18,12 +18,12 @@ export function exportFileName(cv: Cv) {
   return fromName ? `${fromName}-CV` : slug(cv.meta.name) || "CV"
 }
 
-/** Builds the file in the browser. DOCX and PDF libraries load only when needed. */
-export async function createExportFile(cv: Cv, format: ExportFormat, fontBase: string) {
-  const blocks = buildDocument(cv)
+/** Builds the file in the browser. DOCX and PDF libraries load only when needed. `letter` exports the cover letter. */
+export async function createExportFile(cv: Cv, format: ExportFormat, fontBase: string, letter = false) {
+  const blocks = letter ? buildLetterDocument(cv) : buildDocument(cv)
   const template = TEMPLATES[cv.meta.templateId]
-  const title = cv.basics.name.trim() || cv.meta.name
-  const filename = `${exportFileName(cv)}.${format}`
+  const title = `${cv.basics.name.trim() || cv.meta.name}${letter ? ", cover letter" : ""}`
+  const filename = `${exportFileName(cv).replace(/-CV$|$/, letter ? "-Cover-Letter" : "$&")}.${format}`
   if (format === "txt") return { filename, blob: new Blob([buildTxt(blocks)], { type: "text/plain;charset=utf-8" }) }
   if (format === "docx") {
     const { buildDocx } = await import("./docx")

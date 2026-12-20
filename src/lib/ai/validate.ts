@@ -17,7 +17,8 @@ type Corpus = { text: string; tokens: Set<string>; numbers: Set<string>; norm: s
 
 function corpusOf(cv: Cv, confirmedExtraSkills: string[]): Corpus {
   const strings = [
-    ...Object.values(cv.basics).filter((v): v is string => typeof v === "string"),
+    // Not the photo: its base64 would add junk "words" that could make invented terms look known.
+    ...Object.entries(cv.basics).flatMap(([key, v]) => (key !== "photo" && typeof v === "string" ? [v] : [])),
     ...cv.basics.links.flatMap((l) => [l.label, l.url]),
     cv.summary,
     ...cv.experience.flatMap((e) => [e.title, e.company, e.location, e.start, e.end, formatDateRange(e), ...e.bullets.map((b) => b.text)]),
@@ -83,6 +84,17 @@ export function newFacts(after: string, corpus: Corpus, jobTerms: string[], befo
       flags.add(`Adds "${term}" from the job description. Add it only if it is true for you.`)
   }
   return [...flags]
+}
+
+/**
+ * Cover letters are checked like tailored text (SECURITY.md 5.3): a sentence that claims a number,
+ * name, tool or responsibility the CV doesn't show is flagged. The job's own title and company may be
+ * named. Runs on the server for the first draft and in the browser as the person edits.
+ */
+export function letterFlags(cv: Cv, job: JobAnalysis, paragraph: string): string[] {
+  const corpus = corpusOf(cv, [job.title, job.company ?? ""])
+  const jobTerms = [...new Set([...job.requiredSkills, ...job.preferredSkills, ...job.tools, ...job.keywords])].filter((t) => t.trim().length > 1)
+  return newFacts(paragraph, corpus, jobTerms, corpus.text)
 }
 
 export function reviewChanges(

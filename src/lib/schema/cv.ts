@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { jobAnalysisSchema } from "./job"
 
 // CV data model. Strings may be empty so drafts can be saved at any time;
 // cvIssues() reports what the user still needs to fix.
@@ -71,6 +72,20 @@ export const projectSchema = z.strictObject({
   repo: text(300).optional(),
 })
 
+/** Where an application stands, for the Applications board. */
+export const APPLICATION_STATUSES = ["not_applied", "applied", "interview", "offer", "closed"] as const
+export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number]
+
+export const applicationSchema = z.strictObject({
+  status: z.enum(APPLICATION_STATUSES),
+  /** "" or "YYYY-MM-DD". */
+  appliedOn: z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/),
+  jobUrl: text(300),
+  notes: text(2000),
+})
+export type Application = z.infer<typeof applicationSchema>
+export const emptyApplication = (): Application => ({ status: "not_applied", appliedOn: "", jobUrl: "", notes: "" })
+
 export const metaSchema = z.strictObject({
   id,
   name: text(120),
@@ -88,9 +103,20 @@ export const metaSchema = z.strictObject({
       /** Keyword match score (0 to 100) against the job, after tailoring. */
       match: z.number().int().min(0).max(100).optional(),
       sourceCvId: id.optional(),
+      /** The job as analysed when tailoring, so a cover letter can be written for it later. */
+      analysis: jobAnalysisSchema.optional(),
     })
     .optional(),
+  /** Set once the person tracks this tailored CV on the Applications board. */
+  application: applicationSchema.optional(),
 })
+
+/** A cover letter written for this CV's job. The greeting, sign-off and contact details are added when it's shown. */
+export const coverLetterSchema = z.strictObject({
+  paragraphs: z.array(text(1500)).max(8),
+  updatedAt: z.iso.datetime(),
+})
+export type CoverLetter = z.infer<typeof coverLetterSchema>
 
 export const cvSchema = z.strictObject({
   meta: metaSchema,
@@ -101,6 +127,7 @@ export const cvSchema = z.strictObject({
   skills: z.array(skillGroupSchema).max(20),
   certifications: z.array(certificationSchema).max(30),
   projects: z.array(projectSchema).max(20),
+  coverLetter: coverLetterSchema.optional(),
 })
 
 export type Cv = z.infer<typeof cvSchema>

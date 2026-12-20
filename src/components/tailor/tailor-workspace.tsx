@@ -91,9 +91,17 @@ export function TailorWorkspace() {
                 Saved as <span className="font-medium">{result.meta.name}</span>. Your original CV is unchanged.
               </p>
               <div>
-                <Link href={`/cvs/${result.meta.id}`} className={buttonVariants({ size: "compact" })}>
-                  Open in editor
-                </Link>
+                <div className="flex flex-wrap gap-2">
+                  <Link href={`/cvs/${result.meta.id}`} className={buttonVariants({ size: "compact" })}>
+                    Open in editor
+                  </Link>
+                  <Link href={`/cvs/${result.meta.id}/cover-letter`} className={buttonVariants({ size: "compact" })}>
+                    Write a cover letter
+                  </Link>
+                  <Link href="/applications" className={buttonVariants({ size: "compact", variant: "ghost" })}>
+                    Track this application
+                  </Link>
+                </div>
               </div>
             </div>
             <ExportPanel cv={result} pageCount={pageCount} />

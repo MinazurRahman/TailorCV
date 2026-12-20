@@ -491,3 +491,11 @@ FAQ accordion
 | Fade-in on each section as you scroll | Section 6 bans scroll reveals | No entrance motion. The only motion is the tab switch, which answers a click |
 | Icon cards for "When it helps" | The card kit | No card boxes: an icon square, then text on the page |
 | A dark band | "Dark page with one bright accent" | It's one band, in the ink slate, with no neon accent; the page stays light |
+
+---
+
+## Bullet coach, Applications board, cover letters
+
+- **Coach tips** sit directly under the bullet they're about: a small lightbulb, muted text, one line per tip. Never a modal or a score. The wording names what to fix and gives plain verbs as examples (Built, Wrote, Ran, Fixed), never seniority verbs, matching the tailoring honesty rule.
+- **Applications** is a five-column board on wide screens. It becomes two columns, then one, as the screen narrows. The status changes with a native select instead of drag and drop, so it's keyboard- and screen-reader-friendly and needs no new dependency. The columns are sunken panels and the cards are bordered surfaces: structure, not decoration.
+- **Cover letter** reuses the workspace frame: the letter's paragraphs on the left, the letter on paper on the right, in the CV's own template so the pair matches. Flags use the same warning style as flagged tailoring changes.

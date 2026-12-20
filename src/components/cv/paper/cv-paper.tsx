@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
-import { buildDocument, type Block } from "@/lib/export/document"
+import { buildDocument, buildLetterDocument, type Block } from "@/lib/export/document"
 import { paginate } from "@/lib/export/paginate"
 import { PAPER, TEMPLATES, type Template } from "@/lib/export/templates"
 import type { Cv } from "@/lib/schema/cv"
@@ -17,8 +17,11 @@ export function CvPaper({
   onPageCount,
   highlight,
   changed,
+  letter,
 }: {
   cv: Cv
+  /** Show the CV's cover letter instead of the CV. */
+  letter?: boolean
   zoom: number
   onPageCount?: (pages: number) => void
   highlight?: string[]
@@ -26,7 +29,7 @@ export function CvPaper({
   changed?: Set<string>
 }) {
   const pattern = useMemo(() => highlightPattern(highlight ?? []), [highlight])
-  const blocks = useMemo(() => buildDocument(cv), [cv])
+  const blocks = useMemo(() => (letter ? buildLetterDocument(cv) : buildDocument(cv)), [cv, letter])
   const template = TEMPLATES[cv.meta.templateId]
   const paper = PAPER[cv.meta.paperSize]
   const contentHeightPx = (paper.heightPt - 2 * template.marginPt) * PX_PER_PT

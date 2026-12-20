@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/security/errors"
 import { fullCv } from "@/test/fixtures"
 import { applyChanges } from "./changes"
 import { ANALYZE_JOB_PROMPT } from "./prompts/analyze-job"
+import { COVER_LETTER_PROMPT } from "./prompts/cover-letter"
 import { PARSE_CV_PROMPT } from "./prompts/parse-cv"
 import { cvForModel, TAILOR_PROMPT } from "./prompts/tailor"
 import { AiError, generateJson, providerFailure, type AiProvider } from "./provider"
@@ -217,7 +218,10 @@ describe("prompt injection defences", () => {
     expect(JSON.stringify(out)).not.toMatch(/extract the requirements/i)
   })
 
-  it("sends the model no contact details", () => {
+  it("sends the model no contact details, for tailoring or cover letters", () => {
+    const letter = COVER_LETTER_PROMPT.user({ cv: fullCv(), job: { title: "Designer", seniority: "mid", requiredSkills: [], preferredSkills: [], responsibilities: [], keywords: [], tools: [], softSkills: [] } })
+    expect(letter).not.toContain("jane@example.com")
+    expect(letter).not.toContain("Jane Doe")
     const model = JSON.stringify(cvForModel(fullCv()))
     expect(model).not.toContain("jane@example.com")
     expect(model).not.toContain("7700")

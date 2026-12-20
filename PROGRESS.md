@@ -113,6 +113,21 @@
   - FAQ in an accordion and a closing call-to-action band. No gradients or entrance animations.
   - Plan and review: `docs/design-plan.md`.
 
+- **Bullet coach, Applications board, cover letters (requested after Phase 8):**
+  - **Bullet coach** (`src/lib/coach.ts`): rules only, no AI.
+    - Flags weak openings, "I/my/we", filler words, length, repeated opening verbs, and bullets with no number.
+    - Tips sit under each Experience and Project bullet. Gentle ones show under the bullet last edited. They're never hidden on blur, because the layout shift made clicks miss (caught by e2e).
+    - It never suggests a bigger verb.
+  - **Applications** (`/applications`): every tailored CV is a card in Not applied yet, Applied, Interview, Offer or Closed.
+    - The status changes with a select, so it works from the keyboard and on phones.
+    - Details: applied date, job post link (safe links only), notes. Stored as `meta.application`.
+  - **Cover letters** (`/cvs/[id]/cover-letter`, `/api/ai/cover-letter`):
+    - The same security pipeline as tailoring.
+    - The model gets the CV without contact details and the job analysis, which tailored CVs now store (`meta.targetJob.analysis`).
+    - Every paragraph runs through the invented-fact check (`letterFlags`), on the server and live as the person edits.
+    - The greeting, sign-off and name are added in the browser. Downloads in DOCX, PDF and TXT in the CV's template.
+  - Re-saving a tailored CV keeps its application and cover letter. A new tailored copy never inherits the source's.
+
 ## Current phase
 
 Phase 8: deployed to https://tailorcv-tau.vercel.app (Vercel project `tailorcv`, deploys on push to `main`). Live checks passed: every route returns 200; CSP with a nonce, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, COOP and X-Frame-Options are on every page; API responses are `no-store`; AI routes refuse requests without a session (401); a bad Turnstile token gets 403 and no cookie; `security.txt` is served; creating, editing and exporting a CV works with no console or CSP errors.

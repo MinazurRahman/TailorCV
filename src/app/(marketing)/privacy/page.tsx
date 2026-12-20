@@ -46,6 +46,7 @@ export default function PrivacyPage() {
           <li>Analyze a job description: the job text you pasted.</li>
           <li>Suggest changes: your CV&apos;s content and the job&apos;s requirements. Your name, contact details, links and photo are left out.</li>
           <li>Import a CV: the text read from your file.</li>
+          <li>Write a cover letter: your CV&apos;s content and the job&apos;s requirements. Your name, contact details, links and photo are left out.</li>
         </ul>
         <p>
           TailorCV&apos;s server passes this text to {provider.name} and returns the answer. It doesn&apos;t keep your CV or the text you

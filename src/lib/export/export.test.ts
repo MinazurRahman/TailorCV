@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import { cvSchema, emptyCv, emptyExperience, type Cv } from "@/lib/schema/cv"
 import { fullCv, TINY_JPEG } from "@/test/fixtures"
 import { atsCheck } from "./atsCheck"
-import { buildDocument, safeHref } from "./document"
+import { buildDocument, buildLetterDocument, safeHref } from "./document"
+import { exportFileName } from "./export-file"
 import { paginate } from "./paginate"
 import { buildTxt } from "./txt"
 
@@ -222,5 +223,32 @@ describe("photo", () => {
       cv.basics.photo = photo
       expect(cvSchema.safeParse(cv).success, photo.slice(0, 30)).toBe(false)
     }
+  })
+})
+
+describe("cover letter document", () => {
+  it("adds the greeting, sign-off and name around the body, with the CV's header and no photo", () => {
+    const cv = fullCv()
+    cv.meta.templateId = "profile"
+    cv.basics.photo = TINY_JPEG
+    cv.coverLetter = { paragraphs: ["First paragraph.", "  ", "Second paragraph."], updatedAt: "2026-12-01T10:00:00.000Z" }
+    const blocks = buildLetterDocument(cv)
+    expect(blocks.some((b) => b.kind === "photo")).toBe(false)
+    expect(blocks.filter((b) => b.kind === "paragraph").map((b) => b.text)).toEqual([
+      "Dear hiring manager,",
+      "First paragraph.",
+      "Second paragraph.",
+      "Kind regards,",
+      "Jane Doe",
+    ])
+    expect(blocks.find((b) => b.kind === "contact")?.text).toContain("jane@example.com")
+  })
+
+  it("is only the header until a letter is written", () => {
+    expect(buildLetterDocument(fullCv()).map((b) => b.kind)).toEqual(["name", "headline", "contact"])
+  })
+
+  it("names files after the person", () => {
+    expect(exportFileName(fullCv())).toBe("Jane-Doe-CV")
   })
 })

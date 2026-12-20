@@ -44,8 +44,17 @@ export function ReviewStep({ source, changes }: { source: Cv; changes: ReviewedC
         name: existing?.meta.name ?? `${source.meta.name} for ${roleLabel(title, company)}`.slice(0, 120),
         createdAt: existing?.meta.createdAt ?? now,
         updatedAt: now,
-        targetJob: { title: title.slice(0, 160), company: company?.slice(0, 120), match: matchCv(tailored, analysis).score ?? undefined, sourceCvId: source.meta.id },
+        targetJob: {
+          title: title.slice(0, 160),
+          company: company?.slice(0, 120),
+          match: matchCv(tailored, analysis).score ?? undefined,
+          sourceCvId: source.meta.id,
+          analysis,
+        },
+        // Re-saving keeps this copy's application; a new copy never inherits the source's.
+        application: existing?.meta.application,
       },
+      coverLetter: existing?.coverLetter,
     }
     useCvStore.getState().putCv(cv)
     session.set({ resultCvId: cv.meta.id, step: 3 })

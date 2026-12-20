@@ -25,8 +25,9 @@ export const BODY_LIMIT_BYTES = {
   analyzeJob: 64 * 1024,
   tailor: 256 * 1024,
   parseCv: 128 * 1024,
+  coverLetter: 256 * 1024,
 } as const
 
 export const TEXT_LIMITS = { jobChars: 15_000, cvChars: 30_000 } as const
 
-export const MAX_OUTPUT_TOKENS = { analyzeJob: 2_048, tailor: 8_192, parseCv: 8_192 } as const
+export const MAX_OUTPUT_TOKENS = { analyzeJob: 2_048, tailor: 8_192, parseCv: 8_192, coverLetter: 2_048 } as const

@@ -111,6 +111,28 @@ const MOCKS: Record<AiTask, (user: string) => unknown> = {
   parse_cv(user) {
     return mockParse(section(user, "cv_text"))
   },
+
+  // Built from the CV's own words, plus one invented claim so the flagging is always exercised.
+  cover_letter(user) {
+    let cv: Pick<Cv, "summary" | "experience">
+    let job: JobAnalysis
+    try {
+      cv = JSON.parse(section(user, "cv_json"))
+      job = JSON.parse(section(user, "job_analysis"))
+    } catch {
+      return { error: "not_a_cv" }
+    }
+    const role = cv.experience[0]
+    const bullets = cv.experience.flatMap((e) => e.bullets.map((b) => b.text.replace(/\.$/, "").toLowerCase())).slice(0, 2)
+    return {
+      paragraphs: [
+        `The ${job.title || "role"} matches the work I do now${role ? ` as ${role.title} at ${role.company}` : ""}.`,
+        bullets.length ? `In my current work I ${bullets.join(", and ")}.` : cv.summary,
+        "I also grew the team's revenue by 40% in one year.",
+        "I would welcome the chance to talk about how I could help.",
+      ],
+    }
+  },
 }
 
 const MONTH = "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?"

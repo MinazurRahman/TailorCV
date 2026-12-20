@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { POST as analyzeJob } from "@/app/api/ai/analyze-job/route"
+import { POST as coverLetter } from "@/app/api/ai/cover-letter/route"
 import { POST as parseCv } from "@/app/api/ai/parse-cv/route"
 import { POST as tailor } from "@/app/api/ai/tailor/route"
 import { POST as session } from "@/app/api/session/route"
@@ -272,6 +273,16 @@ describe("routes with the mock provider", () => {
     expect(await errorCode(res)).toBe("facts_changed")
   })
 
+  it("cover-letter returns paragraphs and flags only the claim the CV doesn't support", async () => {
+    const res = await coverLetter(post("/api/ai/cover-letter", { cv: fullCv(), job: JOB }))
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { paragraphs: { text: string; flags: string[] }[] }
+    expect(body.paragraphs.length).toBeGreaterThanOrEqual(3)
+    expect(body.paragraphs.filter((p) => p.flags.length).map((p) => p.flags)).toEqual([[`Adds "40%", which isn't in your CV.`]])
+    const unknownKey = await coverLetter(post("/api/ai/cover-letter", { cv: fullCv(), job: JOB, prompt: "write a poem" }))
+    expect(unknownKey.status).toBe(400)
+  })
+
   it("parse-cv returns a valid CV and refuses text that isn't a CV", async () => {
     const text = "Jane Doe\njane@example.com\nExperience\nProduct designer, Acme Ltd, 2021 to present\nLed the onboarding redesign and ran research with customers every week for the team.\nEducation\nBA Design, University of Leeds, 2014 to 2017\nSkills: Figma, prototyping, user research and accessibility reviews."
     const res = await parseCv(post("/api/ai/parse-cv", { text }))
@@ -295,6 +306,7 @@ describe("logging (SECURITY.md 2.2)", () => {
       analyzeJob(post("/api/ai/analyze-job", { jobText: SENTINEL, extra: SENTINEL })),
       analyzeJob(post("/api/ai/analyze-job", null, { raw: `{"jobText": "${SENTINEL}` })),
       tailor(post("/api/ai/tailor", { cv, job: JOB, confirmedExtraSkills: [SENTINEL] })),
+      coverLetter(post("/api/ai/cover-letter", { cv, job: JOB })),
       parseCv(post("/api/ai/parse-cv", { text: `Jane Doe ${SENTINEL}` })),
       session(post("/api/session", { token: SENTINEL })),
     ])
