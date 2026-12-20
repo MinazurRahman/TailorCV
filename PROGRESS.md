@@ -93,7 +93,9 @@
 
 ## Current phase
 
-Phase 8: everything except the deploy and the live header and cookie review, which need Vercel access.
+Phase 8: deployed to https://tailorcv-tau.vercel.app (Vercel project `tailorcv`, deploys on push to `main`). Live checks passed: every route returns 200; CSP with a nonce, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, COOP and X-Frame-Options are on every page; API responses are `no-store`; AI routes refuse requests without a session (401); a bad Turnstile token gets 403 and no cookie; `security.txt` is served; creating, editing and exporting a CV works with no console or CSP errors.
+
+**Blocked:** the AI features on the live site need `tailorcv-tau.vercel.app` added to the Turnstile widget's hostnames. The Cloudflare connection needs signing in again before that can be done here. After that, the session cookie's flags get checked on the live site.
 
 ## Decisions
 
@@ -174,4 +176,4 @@ Phase 8: everything except the deploy and the live header and cookie review, whi
 - **Security contact:** `security.txt` points to GitHub private vulnerability reporting. Enable it under repo Settings → Code security → Private vulnerability reporting, or give an email address to use instead.
 - The Groq and Gemini keys were pasted into chat. Consider rotating both in their consoles and updating `.env.local` (see `docs/runbook.md`).
 - Known limit of the heuristics: subtle verb upgrades that aren't on the responsibility list (for example "helped with" → "conducted") aren't flagged. Every change still needs the person's explicit decision, and the review screen says so.
-- The Turnstile widget currently allows `localhost` only. The Vercel domain gets added at deploy (Phase 8).
+- The Turnstile widget allows `localhost` only. Add `tailorcv-tau.vercel.app` (Cloudflare → Turnstile → TailorCV → Hostnames).
