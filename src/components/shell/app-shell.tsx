@@ -7,6 +7,7 @@ import { CircleHelp, FilePenLine, FileText, Menu, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
+import { Logo } from "@/components/brand/logo"
 
 const navItems = [
   { href: "/cvs", label: "My CVs", icon: FileText },
@@ -59,8 +60,8 @@ function NavLinks({ pathname, onNavigate }: NavProps & { pathname: string }) {
 
 function Wordmark() {
   return (
-    <Link href="/" className="rounded-tag text-panel font-semibold text-ink">
-      TailorCV
+    <Link href="/" className="rounded-tag">
+      <Logo />
     </Link>
   )
 }

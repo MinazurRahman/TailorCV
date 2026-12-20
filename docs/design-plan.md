@@ -386,3 +386,48 @@ In the editor, a CV made from a file shows a primary-soft note: "Imported from y
 | Upload icon (cloud with arrow) above the drop text (considered) | A decorative icon; the words already say what to do | Not used |
 | A determinate percentage bar while reading (considered) | Reading takes about a second; a fake percentage would be invented precision | The two-step progress list from the tailor flow instead |
 | A page subtitle repeating the drop zone's explanation (built) | Says the same thing twice | Removed (this phase's decoration cut) |
+
+---
+
+## Landing page v2 and logo (requested after Phase 8)
+
+The request: the landing page looked empty; make it clear what TailorCV does and how someone would use it, and add a logo for the nav and the browser tab.
+
+### Plan
+
+- **Tokens:** unchanged. Canvas `#F3F4F6`, surface `#FFFFFF`, ink `#1A2230`, ink-muted `#586172`, primary `#1D4ED8`, mark `#FFE27A`. Geist for UI, Arimo on the paper.
+- **Logo:** a white sheet with a folded corner and three text lines, the middle one under a highlighter stroke, on a solid primary-blue tile. It is the product's one bold element (the document with marked keywords) reduced to 24px. Fixed colours, so it reads on light and dark tab bars. Wordmark "TailorCV" in Geist 600 next to it.
+- **Hero:** same headline and buttons. The proof gets bigger and tells the whole story in one still: the job's requirements (matched and missing), the paper with marked keywords, the match score before and after, and one change waiting for a decision. One short line under the buttons states the real terms: free, no account, PDF or DOCX.
+- **How it works:** the three real steps, each with a small still of that step's actual UI above its text (the upload, the requirements check, the review and download). Numbering stays because it is a sequence.
+- **What you can use it for:** four real situations, as a plain two-column list with a rule on the left of each item, not cards.
+- **Promise:** each claim gets its evidence: a flagged change as the app shows it, and the plain text an applicant tracking system reads.
+- **Privacy, FAQ:** unchanged.
+- **Closing:** one sentence and two actions: "Upload my CV" (secondary button) and "Start from scratch" (text link). The hero keeps the only primary button.
+
+```
+Hero (lg)
++------------------------------+-------------------------------------------+
+| H1 Tailor your CV to each    |  [Job requirements]   +------------------+ |
+|    job without rewriting it  |   ✓ Figma ✓ Research  | Jane Doe  paper  | |
+| sub-copy                     |   ! Jira (missing)    | ==marked== words | |
+| [Tailor my CV] See how it... |  [Match 54 → 78]      |                  | |
+| Free. No account. PDF/DOCX.  |  [change row: Accept/Edit/Reject] ------+ |
++------------------------------+-------------------------------------------+
+How it works:   [still 1] [still 2] [still 3]   then  1 / 2 / 3 text
+Use it for:     | Several applications | Career change |
+                | An old PDF           | Job portals   |
+Promise:        claim + flagged-change still | claim + plain-text still
+Privacy, FAQ, closing line + actions, footer
+```
+
+### Review against design.md
+
+| First pass | Problem | Change |
+|---|---|---|
+| Feature grid with an icon on each card | The identical-card kit (section 2) | A plain list with a left rule; situations, not features |
+| Match score as a big number in the hero | The default stat treatment | Shown small, inside the still, as the app shows it |
+| Outline sheet as the logo | At nav size it looked like the lucide page icon next to "My CVs": no identity | Solid blue tile behind the sheet. The logo is brand, not a button, so it doesn't count against the one-primary-button rule |
+| Each step still inside a grey box | A box around a box | Removed the grey box (this pass's removed decoration) |
+| Yellow highlight in the logo | `--mark` is reserved for keyword matches on the paper | Kept on purpose: the logo is a picture of the paper with a match marked. Nowhere else in the chrome uses yellow |
+| A second primary button in the closing section | One primary per screen | Secondary button and a text link |
+| New sections beyond section 7's list | Section 7 says keep it short | The user asked for more explanation. Every new block shows real product behaviour; no stats, logos or testimonials |

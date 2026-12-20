@@ -91,6 +91,11 @@
   - **Groq ZDR:** the wording now says Groq keeps nothing, which depends on "Inference APIs ZDR" being on.
   - **Checks:** `npm audit` (0), `npm audit signatures` (193 verified), lint, typecheck, 192 unit tests, e2e 55 dev and 53 prod, `check:secrets` clean.
 
+- **Landing page v2 and logo (requested after Phase 8):**
+  - **Logo:** a white sheet with a highlighted line on a blue tile, used in the site header, the app shell and the browser tab (`src/app/icon.svg`).
+  - **Landing:** the hero shows the whole flow in one still (requirements, match score, marked paper, a change to decide on). Each How it works step has a still of its real UI. New sections: "When it helps" (four real situations) and a closing call to action. Each promise has its evidence: the plain text a tracking system reads, and a flagged change.
+  - Plan and review: `docs/design-plan.md`.
+
 ## Current phase
 
 Phase 8: deployed to https://tailorcv-tau.vercel.app (Vercel project `tailorcv`, deploys on push to `main`). Live checks passed: every route returns 200; CSP with a nonce, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, COOP and X-Frame-Options are on every page; API responses are `no-store`; AI routes refuse requests without a session (401); a bad Turnstile token gets 403 and no cookie; `security.txt` is served; creating, editing and exporting a CV works with no console or CSP errors.

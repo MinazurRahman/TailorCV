@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { Logo } from "@/components/brand/logo"
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -8,8 +9,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       </a>
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-14 w-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="rounded-tag text-panel font-semibold text-ink">
-            TailorCV
+          <Link href="/" className="rounded-tag">
+            <Logo />
           </Link>
           <nav aria-label="Site">
             <ul className="flex items-center gap-1 text-body">
