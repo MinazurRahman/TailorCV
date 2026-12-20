@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import type { Block } from "@/lib/export/document"
-import { blockStyle, BULLET_INDENT_PT, LINE_HEIGHT, type Template } from "@/lib/export/templates"
+import { blockStyle, BULLET_INDENT_PT, HEADER_KINDS, LINE_HEIGHT, PHOTO_SIZE_PT, type Template } from "@/lib/export/templates"
 
 /**
  * One block on the paper. Spacing is padding, never margin, so measured heights add up exactly
@@ -30,7 +30,28 @@ export function PaperBlock({
     lineHeight: LINE_HEIGHT,
     overflowWrap: "anywhere",
     margin: 0,
+    textAlign: HEADER_KINDS.has(block.kind) ? template.headerAlign : undefined,
   }
+
+  if (block.kind === "photo")
+    return (
+      <div style={box}>
+        {/* A data URL made in the browser, so next/image has nothing to optimise. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={block.src}
+          alt="Profile photo"
+          style={{
+            display: "block",
+            width: `${PHOTO_SIZE_PT}pt`,
+            height: `${PHOTO_SIZE_PT}pt`,
+            objectFit: "cover",
+            borderRadius: "2pt",
+            margin: template.headerAlign === "center" ? "0 auto" : 0,
+          }}
+        />
+      </div>
+    )
 
   if (block.kind === "bullet") {
     const Item = measuring ? "div" : "li"
@@ -66,7 +87,19 @@ export function PaperBlock({
     <div style={box}>
       <p style={text}>
         <span className={shade}>
-          <Marked text={block.text} pattern={highlight} />
+          {block.parts ? (
+            block.parts.map((part, i) =>
+              part.href && !measuring ? (
+                <a key={i} href={part.href} target="_blank" rel="noopener noreferrer" className="underline">
+                  {part.text}
+                </a>
+              ) : (
+                part.text
+              )
+            )
+          ) : (
+            <Marked text={block.text} pattern={highlight} />
+          )}
         </span>
       </p>
     </div>

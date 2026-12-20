@@ -40,7 +40,7 @@ test.describe("AI consent", () => {
     const dialog = page.getByRole("dialog", { name: "Before you use AI features" })
     await expect(dialog).toBeVisible()
     await expect(dialog).toContainText("The job description you paste.")
-    await expect(dialog).toContainText("Your name and contact details are left out.")
+    await expect(dialog).toContainText("Your name, contact details, links and photo are left out.")
     await dialog.getByRole("button", { name: "Cancel" }).click()
     await expect(dialog).toBeHidden()
     expect(aiCalls).toBe(0)

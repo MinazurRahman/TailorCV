@@ -1,4 +1,5 @@
 import type { Cv } from "@/lib/schema/cv"
+import { TEMPLATES } from "./templates"
 
 export type AtsCheck = { id: string; status: "pass" | "warn"; title: string; detail: string }
 
@@ -18,6 +19,15 @@ export function atsCheck(cv: Cv, pageCount?: number): AtsCheck[] {
     checks.push({ id, status: ok ? "pass" : "warn", title, detail: ok ? pass : warn })
 
   add("layout", true, "Single-column layout", "Every template uses one column with real text and list items.", "")
+
+  if (TEMPLATES[cv.meta.templateId].photo && cv.basics.photo)
+    add(
+      "photo",
+      false,
+      "Photo",
+      "",
+      "This CV shows your photo. Some applicant tracking systems skip images, and many employers in the UK, the US and Canada prefer CVs without one. Choose Classic, Compact or Spacious to leave it out."
+    )
 
   const hasHistory =
     cv.experience.some((e) => filled(e.title, e.company)) || cv.education.some((e) => filled(e.institution, e.degree))

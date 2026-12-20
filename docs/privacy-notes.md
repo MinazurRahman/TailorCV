@@ -8,7 +8,7 @@ Provider terms were read on 2026-12-19. Re-check them when changing provider, an
 
 | localStorage / sessionStorage key | Contents |
 |---|---|
-| `tailorcv:cvs` | Every CV, in full |
+| `tailorcv:cvs` | Every CV, in full, including the photo if one was added: a 320 px JPEG re-encoded in the browser, which drops camera and GPS metadata. The photo is never sent to the server, not even with the tailor request. |
 | `tailorcv:tailor` | The current tailoring session: job text, job analysis, suggested changes, decisions |
 | `tailorcv:ai-consent` | `v<version>:<provider>` once the person agrees to AI use (localStorage if "Don't show again" was ticked, otherwise sessionStorage) |
 | `tailorcv:unreadable` | Stored CVs that no longer match the schema, kept rather than deleted |

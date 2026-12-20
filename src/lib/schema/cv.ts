@@ -3,7 +3,7 @@ import { z } from "zod"
 // CV data model. Strings may be empty so drafts can be saved at any time;
 // cvIssues() reports what the user still needs to fix.
 
-export const TEMPLATE_IDS = ["classic", "compact", "spacious"] as const
+export const TEMPLATE_IDS = ["classic", "compact", "spacious", "profile", "profile-compact"] as const
 export const PAPER_SIZES = ["a4", "letter"] as const
 export type TemplateId = (typeof TEMPLATE_IDS)[number]
 export type PaperSize = (typeof PAPER_SIZES)[number]
@@ -21,6 +21,13 @@ const dateRange = { start: yearMonthSchema, end: yearMonthSchema, current: z.boo
 
 export const linkSchema = z.strictObject({ id, label: text(60), url: text(300) })
 
+/** A square JPEG made in the browser by `preparePhoto` (about 30 KB). Never sent to the AI. */
+export const PHOTO_MAX_CHARS = 120_000
+export const photoSchema = z
+  .string()
+  .max(PHOTO_MAX_CHARS)
+  .regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/, "The photo must be a JPEG image")
+
 export const basicsSchema = z.strictObject({
   name: text(120),
   headline: text(160),
@@ -28,6 +35,7 @@ export const basicsSchema = z.strictObject({
   phone: text(40),
   location: text(120),
   links: z.array(linkSchema).max(10),
+  photo: photoSchema.optional(),
 })
 
 export const experienceSchema = z.strictObject({
@@ -57,7 +65,10 @@ export const projectSchema = z.strictObject({
   name: text(120),
   description: text(600),
   bullets: z.array(lineItemSchema).max(20),
+  /** The live project, for example a website or app store page. */
   link: text(300),
+  /** The source code, for example on GitHub. Optional so older saved CVs stay valid. */
+  repo: text(300).optional(),
 })
 
 export const metaSchema = z.strictObject({
@@ -151,8 +162,8 @@ export function formatDateRange({ start, end, current }: { start: string; end: s
 
 export type CvIssue = { path: string; message: string }
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const URLISH = /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const URLISH = /^(https?:\/\/)?[^\s.]+\.[^\s]{2,}$/
 
 function dateRangeIssues(path: string, r: { start: string; end: string; current: boolean }): CvIssue[] {
   if (!r.start && (r.end || r.current)) return [{ path: `${path}.start`, message: "Add a start date." }]
@@ -174,6 +185,10 @@ export function cvIssues(cv: Cv): CvIssue[] {
   for (const link of basics.links)
     if (link.url.trim() && !URLISH.test(link.url.trim()))
       issues.push({ path: `basics.links.${link.id}.url`, message: "Enter a web address like linkedin.com/in/your-name." })
+  for (const p of cv.projects)
+    for (const [key, value] of [["link", p.link], ["repo", p.repo ?? ""]] as const)
+      if (value.trim() && !URLISH.test(value.trim()))
+        issues.push({ path: `projects.${p.id}.${key}`, message: "Enter a web address like github.com/your-name/project." })
   for (const e of cv.experience) issues.push(...dateRangeIssues(`experience.${e.id}`, e))
   for (const e of cv.education) issues.push(...dateRangeIssues(`education.${e.id}`, e))
   return issues

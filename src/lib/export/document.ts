@@ -1,12 +1,19 @@
-import { formatDateRange, formatYearMonth, type Cv } from "@/lib/schema/cv"
+import { EMAIL, formatDateRange, formatYearMonth, URLISH, type Cv } from "@/lib/schema/cv"
+import { TEMPLATES } from "./templates"
 
 /**
  * The CV as an ordered list of blocks. The paper preview, DOCX, PDF and TXT are all
  * rendered from this one list, so every output has the same content in the same order.
  */
-export type BlockKind = "name" | "headline" | "contact" | "heading" | "title" | "meta" | "paragraph" | "bullet"
+export type BlockKind = "photo" | "name" | "headline" | "contact" | "heading" | "title" | "meta" | "paragraph" | "bullet"
 export type Gap = "none" | "entry" | "section"
-export type Block = { kind: BlockKind; text: string; gap: Gap }
+/** A piece of a line; with `href` it becomes a clickable link in the preview, DOCX and PDF. */
+export type Part = { text: string; href?: string }
+/**
+ * `text` is always the full line, which TXT, matching and pagination use. `parts`, when present,
+ * splits the same text into plain and linked pieces. A photo block carries its image in `src`.
+ */
+export type Block = { kind: BlockKind; text: string; gap: Gap; parts?: Part[]; src?: string }
 
 /** Standard ATS headings (design.md section 10), in this fixed order. */
 export const SECTION_HEADINGS = ["Summary", "Experience", "Education", "Skills", "Certifications", "Projects"] as const
@@ -19,12 +26,39 @@ const clean = (s: string) => s.replace(UNSAFE_CHARS, "").replace(/\s+/g, " ").tr
 const join = (separator: string, ...parts: string[]) => parts.map(clean).filter(Boolean).join(separator)
 const displayUrl = (url: string) => clean(url).replace(/^https?:\/\//i, "").replace(/\/$/, "")
 
+/**
+ * SECURITY.md 4.4: a link in an exported file goes only to an http(s) web address or an email.
+ * Anything else (javascript:, data:, file:) is shown as plain text and never made clickable.
+ */
+export function safeHref(value: string): string | undefined {
+  const v = clean(value)
+  if (EMAIL.test(v)) return `mailto:${v}`
+  if (!URLISH.test(v)) return undefined
+  try {
+    const url = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`)
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : undefined
+  } catch {
+    return undefined
+  }
+}
+
+type Line = { text: string; parts: Part[] }
+
+/** Pieces joined by " | ", each one linked when it has a safe address. */
+function linkedLine(pieces: Part[]): Line | null {
+  const kept = pieces.map((p) => ({ ...p, text: clean(p.text) })).filter((p) => p.text)
+  if (!kept.length) return null
+  const parts = kept.flatMap((p, i): Part[] => (i ? [{ text: " | " }, p] : [p]))
+  return { text: parts.map((p) => p.text).join(""), parts }
+}
+
 type Entry = Block[]
 
-function entry(title: string, meta: string, lines: { kind: "paragraph" | "bullet"; text: string }[]): Entry {
+function entry(title: string, meta: string | Line | null, lines: { kind: "paragraph" | "bullet"; text: string }[]): Entry {
   const blocks: Block[] = []
   if (clean(title)) blocks.push({ kind: "title", text: clean(title), gap: "entry" })
-  if (clean(meta)) blocks.push({ kind: "meta", text: clean(meta), gap: blocks.length ? "none" : "entry" })
+  const metaLine = typeof meta === "string" ? (clean(meta) ? { text: clean(meta) } : null) : meta
+  if (metaLine) blocks.push({ kind: "meta", ...metaLine, gap: blocks.length ? "none" : "entry" })
   for (const line of lines)
     if (clean(line.text)) blocks.push({ kind: line.kind, text: clean(line.text), gap: blocks.length ? "none" : "entry" })
   return blocks
@@ -34,10 +68,16 @@ export function buildDocument(cv: Cv): Block[] {
   const blocks: Block[] = []
   const { basics } = cv
 
+  if (TEMPLATES[cv.meta.templateId].photo && basics.photo) blocks.push({ kind: "photo", text: "", src: basics.photo, gap: "none" })
   if (clean(basics.name)) blocks.push({ kind: "name", text: clean(basics.name), gap: "none" })
   if (clean(basics.headline)) blocks.push({ kind: "headline", text: clean(basics.headline), gap: "none" })
-  const contact = join(" | ", basics.email, basics.phone, basics.location, ...basics.links.map((l) => displayUrl(l.url)))
-  if (contact) blocks.push({ kind: "contact", text: contact, gap: "none" })
+  const contact = linkedLine([
+    { text: basics.email, href: EMAIL.test(clean(basics.email)) ? safeHref(basics.email) : undefined },
+    { text: basics.phone },
+    { text: basics.location },
+    ...basics.links.map((l) => ({ text: displayUrl(l.url), href: safeHref(l.url) })),
+  ])
+  if (contact) blocks.push({ kind: "contact", ...contact, gap: "none" })
 
   const section = (heading: (typeof SECTION_HEADINGS)[number], entries: Entry[]) => {
     const filled = entries.filter((e) => e.length > 0)
@@ -77,7 +117,7 @@ export function buildDocument(cv: Cv): Block[] {
   section(
     "Projects",
     cv.projects.map((p) =>
-      entry(p.name, displayUrl(p.link), [
+      entry(p.name, linkedLine([{ text: displayUrl(p.link), href: safeHref(p.link) }, { text: displayUrl(p.repo ?? ""), href: safeHref(p.repo ?? "") }]), [
         { kind: "paragraph", text: p.description },
         ...p.bullets.map((b) => ({ kind: "bullet" as const, text: b.text })),
       ])

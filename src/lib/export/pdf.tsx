@@ -1,7 +1,7 @@
-import { Document, Font, Page, pdf, Text, View } from "@react-pdf/renderer"
+import { Document, Font, Image, Link, Page, pdf, Text, View } from "@react-pdf/renderer"
 import type { PaperSize } from "@/lib/schema/cv"
 import type { Block } from "./document"
-import { blockStyle, BULLET_INDENT_PT, KEEP_WITH_NEXT, LINE_HEIGHT, type Template } from "./templates"
+import { blockStyle, BULLET_INDENT_PT, HEADER_KINDS, KEEP_WITH_NEXT, LINE_HEIGHT, PHOTO_SIZE_PT, type Template } from "./templates"
 
 let registered = false
 
@@ -34,9 +34,17 @@ export function CvPdf({ blocks, template, paperSize, title }: { blocks: Block[];
           const style = blockStyle(block.kind, template)
           // Same box model as the paper preview: gap above, after-space below, rule 1pt under heading text.
           const box = { paddingTop: template.gapPt[block.gap], paddingBottom: style.afterPt }
-          const text = { fontSize: style.sizePt, fontWeight: style.bold ? 700 : 400 }
+          const align = HEADER_KINDS.has(block.kind) ? template.headerAlign : "left"
+          const text = { fontSize: style.sizePt, fontWeight: style.bold ? 700 : 400, textAlign: align }
           // minPresenceAhead keeps headings and entry titles with the line that follows them.
           const keep = KEEP_WITH_NEXT.has(block.kind) ? 30 : undefined
+          if (block.kind === "photo" && block.src)
+            return (
+              <View key={i} wrap={false} minPresenceAhead={keep} style={{ ...box, alignItems: align === "center" ? "center" : "flex-start" }}>
+                {/* eslint-disable-next-line jsx-a11y/alt-text -- react-pdf's Image has no alt; the PDF text says who this is. */}
+                <Image src={block.src} style={{ width: PHOTO_SIZE_PT, height: PHOTO_SIZE_PT, objectFit: "cover", borderRadius: 2 }} />
+              </View>
+            )
           if (block.kind === "heading")
             return (
               <View key={i} wrap={false} minPresenceAhead={keep} style={box}>
@@ -52,7 +60,19 @@ export function CvPdf({ blocks, template, paperSize, title }: { blocks: Block[];
             </View>
           ) : (
             <View key={i} wrap={false} minPresenceAhead={keep} style={box}>
-              <Text style={text}>{block.text}</Text>
+              <Text style={text}>
+                {block.parts
+                  ? block.parts.map((part, j) =>
+                      part.href ? (
+                        <Link key={j} src={part.href} style={{ color: "#000000", textDecoration: "underline" }}>
+                          {part.text}
+                        </Link>
+                      ) : (
+                        part.text
+                      )
+                    )
+                  : block.text}
+              </Text>
             </View>
           )
         })}

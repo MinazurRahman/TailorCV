@@ -44,7 +44,7 @@ export default function PrivacyPage() {
         <p>Text leaves your browser only when you ask for one of these AI actions:</p>
         <ul className="list-disc pl-5">
           <li>Analyze a job description: the job text you pasted.</li>
-          <li>Suggest changes: your CV&apos;s content and the job&apos;s requirements. Your name and contact details are left out.</li>
+          <li>Suggest changes: your CV&apos;s content and the job&apos;s requirements. Your name, contact details, links and photo are left out.</li>
           <li>Import a CV: the text read from your file.</li>
         </ul>
         <p>

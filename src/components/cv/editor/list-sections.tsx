@@ -162,10 +162,10 @@ export function ProjectsSection() {
     <EntryList
       items={list.items}
       noun="project"
-      summary={(p) => ({ title: p.name.trim() || "Untitled project", detail: p.link.trim() })}
+      summary={(p) => ({ title: p.name.trim() || "Untitled project", detail: p.link.trim() || (p.repo ?? "").trim() })}
       onAdd={() => {
         const id = newId()
-        list.add({ id, name: "", description: "", bullets: [], link: "" })
+        list.add({ id, name: "", description: "", bullets: [], link: "", repo: "" })
         return id
       }}
       onMove={list.move}
@@ -173,8 +173,29 @@ export function ProjectsSection() {
     >
       {(p, { autoFocus }) => (
         <>
-          <TextField id={`proj-${p.id}-name`} label="Project name" autoFocus={autoFocus} value={p.name} onChange={(name) => list.patch(p.id, { name })} />
-          <TextField id={`proj-${p.id}-link`} label="Link" type="url" helper="Optional." value={p.link} onChange={(link) => list.patch(p.id, { link })} />
+          <div className="sm:col-span-2">
+            <TextField id={`proj-${p.id}-name`} label="Project name" autoFocus={autoFocus} value={p.name} onChange={(name) => list.patch(p.id, { name })} />
+          </div>
+          <TextField
+            id={`proj-${p.id}-link`}
+            label="Live link"
+            type="url"
+            placeholder="your-project.com"
+            helper="Optional. The website or app people can try."
+            value={p.link}
+            onChange={(link) => list.patch(p.id, { link })}
+            issuePath={`projects.${p.id}.link`}
+          />
+          <TextField
+            id={`proj-${p.id}-repo`}
+            label="Code link"
+            type="url"
+            placeholder="github.com/your-name/project"
+            helper="Optional. Where the source code is, for example GitHub."
+            value={p.repo ?? ""}
+            onChange={(repo) => list.patch(p.id, { repo })}
+            issuePath={`projects.${p.id}.repo`}
+          />
           <div className="sm:col-span-2">
             <TextField id={`proj-${p.id}-description`} label="Description" multiline value={p.description} onChange={(description) => list.patch(p.id, { description })} />
           </div>

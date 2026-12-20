@@ -431,3 +431,21 @@ Privacy, FAQ, closing line + actions, footer
 | Yellow highlight in the logo | `--mark` is reserved for keyword matches on the paper | Kept on purpose: the logo is a picture of the paper with a match marked. Nowhere else in the chrome uses yellow |
 | A second primary button in the closing section | One primary per screen | Secondary button and a text link |
 | New sections beyond section 7's list | Section 7 says keep it short | The user asked for more explanation. Every new block shows real product behaviour; no stats, logos or testimonials |
+
+---
+
+## Links and Profile templates (requested after Phase 8)
+
+The request: people's CVs carry links (LinkedIn, GitHub, portfolio, a project's live site and code) and some want a photo.
+
+- **Links:** the email, profile links and project links are real hyperlinks in the preview, DOCX and PDF. The visible text stays the address itself (not "GitHub"), because tracking systems and printed copies only see the text. Links are black and underlined, matching the black-on-white rule. Projects have a "Live link" and a "Code link". Only http(s) and mailto addresses become links (`safeHref`).
+- **Photo:** an optional photo in Basic information, cropped square, 320 px, re-encoded as JPEG in the browser (drops EXIF and GPS). It's never sent to the server.
+- **Profile** (photo above a centred name, ruled headings) and **Profile compact** (photo above a left-aligned name, compact spacing).
+
+### Review against design.md
+
+| Rule | Conflict | Decision |
+|---|---|---|
+| Section 10: no images | The user asked for photo templates | Opt-in only. The photo is an inline image in its own paragraph (never floating, in a header or a text box), so reading order and the single column are unchanged. The three original templates never show it. The ATS check warns whenever a photo is shown, and the editor says many UK, US and Canadian employers prefer no photo. |
+| Section 10: templates differ only in spacing, headings and name size | The Profile templates add a photo and header alignment | Kept as small as that: same fonts, same single column, same headings |
+| Black text on white | Word's default hyperlink style is blue | Links stay black, underlined |

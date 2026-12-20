@@ -30,7 +30,7 @@ export function AiConsentDialog({ open, onDecide }: { open: boolean; onDecide: (
             <p className="font-medium">What is sent</p>
             <ul className="list-disc pl-5 text-small">
               <li>The job description you paste.</li>
-              <li>Your CV&apos;s content when you ask for suggestions. Your name and contact details are left out.</li>
+              <li>Your CV&apos;s content when you ask for suggestions. Your name, contact details, links and photo are left out.</li>
               <li>The text read from a file you import. The file itself stays on your device.</li>
             </ul>
           </div>

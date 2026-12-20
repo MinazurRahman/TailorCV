@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { emptyCv, emptyExperience, type Cv } from "@/lib/schema/cv"
-import { fullCv } from "@/test/fixtures"
+import { cvSchema, emptyCv, emptyExperience, type Cv } from "@/lib/schema/cv"
+import { fullCv, TINY_JPEG } from "@/test/fixtures"
 import { atsCheck } from "./atsCheck"
-import { buildDocument } from "./document"
+import { buildDocument, safeHref } from "./document"
 import { paginate } from "./paginate"
 import { buildTxt } from "./txt"
 
@@ -153,5 +153,66 @@ describe("atsCheck", () => {
     cv.basics.name = "Łukasz Żółć"
     cv.summary = "Designer – researcher"
     expect(status(cv).characters).toBe("pass")
+  })
+})
+
+describe("links", () => {
+  it("only makes web addresses and emails clickable", () => {
+    expect(safeHref("linkedin.com/in/jane")).toBe("https://linkedin.com/in/jane")
+    expect(safeHref("http://jane.dev/work")).toBe("http://jane.dev/work")
+    expect(safeHref("jane@example.com")).toBe("mailto:jane@example.com")
+    for (const bad of ["javascript:alert(1)", "data:text/html,hi", "file:///etc/passwd", "not a link", ""]) expect(safeHref(bad), bad).toBeUndefined()
+  })
+
+  it("links the email and profile links in the contact line, keeping the address visible", () => {
+    const contact = buildDocument(fullCv()).find((b) => b.kind === "contact")!
+    expect(contact.parts).toContainEqual({ text: "jane@example.com", href: "mailto:jane@example.com" })
+    expect(contact.parts).toContainEqual({ text: "linkedin.com/in/jane", href: "https://linkedin.com/in/jane/" })
+    expect(contact.parts!.map((p) => p.text).join("")).toBe(contact.text)
+  })
+
+  it("shows a project's live and code links, and never links an unsafe address", () => {
+    const cv = fullCv()
+    cv.projects = [{ id: "p1", name: "Trip planner", description: "", bullets: [], link: "trips.example.com", repo: "github.com/jane/trips" }]
+    const meta = buildDocument(cv).find((b) => b.kind === "meta" && b.text.includes("trips"))!
+    expect(meta.text).toBe("trips.example.com | github.com/jane/trips")
+    expect(meta.parts!.filter((p) => p.href).map((p) => p.href)).toEqual(["https://trips.example.com/", "https://github.com/jane/trips"])
+
+    cv.projects[0].link = "javascript:alert(1)"
+    cv.projects[0].repo = undefined
+    const unsafe = buildDocument(cv).find((b) => b.kind === "meta" && b.text.includes("javascript"))!
+    expect(unsafe.parts!.some((p) => p.href)).toBe(false)
+  })
+})
+
+describe("photo", () => {
+  const withPhoto = (templateId: Cv["meta"]["templateId"]) => {
+    const cv = fullCv()
+    cv.basics.photo = TINY_JPEG
+    cv.meta.templateId = templateId
+    return cv
+  }
+
+  it("appears first, and only on the Profile templates", () => {
+    expect(buildDocument(withPhoto("profile"))[0]).toMatchObject({ kind: "photo", src: TINY_JPEG })
+    expect(buildDocument(withPhoto("classic")).some((b) => b.kind === "photo")).toBe(false)
+  })
+
+  it("is left out of the plain-text export", () => {
+    expect(buildTxt(buildDocument(withPhoto("profile"))).startsWith("Jane Doe\n")).toBe(true)
+  })
+
+  it("is warned about in the ATS check only when it is shown", () => {
+    expect(atsCheck(withPhoto("profile")).find((c) => c.id === "photo")?.status).toBe("warn")
+    expect(atsCheck(withPhoto("classic")).find((c) => c.id === "photo")).toBeUndefined()
+  })
+
+  it("must be a JPEG data URL of limited size", () => {
+    expect(cvSchema.safeParse(withPhoto("profile")).success).toBe(true)
+    for (const photo of ["data:image/svg+xml;base64,PHN2Zz4=", "https://example.com/me.jpg", `data:image/jpeg;base64,${"A".repeat(130_000)}`]) {
+      const cv = withPhoto("profile")
+      cv.basics.photo = photo
+      expect(cvSchema.safeParse(cv).success, photo.slice(0, 30)).toBe(false)
+    }
   })
 })

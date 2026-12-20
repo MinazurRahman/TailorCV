@@ -1,7 +1,11 @@
 "use client"
 
-import { X } from "lucide-react"
+import { useRef, useState } from "react"
+import { CircleAlert, X } from "lucide-react"
+import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { TEMPLATES } from "@/lib/export/templates"
+import { preparePhoto } from "@/lib/photo"
 import { newId, type Cv } from "@/lib/schema/cv"
 import { useEditor } from "./context"
 import { TextField } from "./text-field"
@@ -32,6 +36,8 @@ export function BasicsSection() {
         value={basics.location}
         onChange={(location) => set({ location })}
       />
+
+      <PhotoField />
 
       <div role="group" aria-labelledby="basics-links-label" className="flex flex-col gap-3 sm:col-span-2">
         <p id="basics-links-label" className="text-small font-medium text-ink">
@@ -76,6 +82,88 @@ export function BasicsSection() {
           </div>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Optional photo for the Profile templates. It stays in this browser and is never sent to the AI. */
+function PhotoField() {
+  const { cv, update } = useEditor()
+  const input = useRef<HTMLInputElement>(null)
+  const [error, setError] = useState<string | null>(null)
+  const photo = cv.basics.photo
+  const shown = TEMPLATES[cv.meta.templateId].photo
+  const setPhoto = (value: string | undefined) => update((c) => ({ ...c, basics: { ...c.basics, photo: value } }))
+
+  async function choose(file: File) {
+    const result = await preparePhoto(file)
+    if (input.current) input.current.value = ""
+    if (!result.ok) return setError(result.message)
+    setError(null)
+    setPhoto(result.dataUrl)
+    toast.success(photo ? "Photo replaced" : "Photo added")
+  }
+
+  return (
+    <div role="group" aria-labelledby="basics-photo-label" className="flex flex-col gap-2 sm:col-span-2">
+      <p id="basics-photo-label" className="text-small font-medium text-ink">
+        Photo
+      </p>
+      <div className="flex items-center gap-3">
+        {photo ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a data URL made in this browser
+          <img src={photo} alt="Your photo" className="size-14 shrink-0 rounded-control border border-line object-cover" />
+        ) : (
+          <div aria-hidden className="size-14 shrink-0 rounded-control border border-dashed border-line-strong bg-surface-sunken" />
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button size="compact" onClick={() => input.current?.click()}>
+            {photo ? "Replace photo" : "Add photo"}
+          </Button>
+          {photo && (
+            <Button variant="ghost" size="compact" onClick={() => setPhoto(undefined)}>
+              Remove photo
+            </Button>
+          )}
+        </div>
+        <input
+          ref={input}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Photo, JPEG, PNG or WebP"
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) void choose(file)
+          }}
+        />
+      </div>
+      {error && (
+        <p role="alert" className="flex items-start gap-1.5 text-small text-danger">
+          <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+          {error}
+        </p>
+      )}
+      <p className="max-w-[70ch] text-small text-ink-muted">
+        Optional. It appears only with the Profile templates and stays in this browser. Many employers in the UK, the US and
+        Canada prefer CVs without a photo, and some applicant tracking systems skip images.
+      </p>
+      {photo && !shown && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-ink">
+          <span>Your current template doesn&apos;t show the photo.</span>
+          <Button
+            variant="ghost"
+            size="compact"
+            onClick={() => {
+              update((c) => ({ ...c, meta: { ...c.meta, templateId: "profile" } }))
+              toast.success("Switched to the Profile template")
+            }}
+          >
+            Use the Profile template
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

@@ -144,3 +144,37 @@ test("an unknown CV id explains where CVs are stored", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("CV not found")
   await expect(page.getByRole("link", { name: "Go to My CVs" })).toBeVisible()
 })
+
+test("adds a photo for the Profile template, and project links appear as links on the paper", async ({ page }) => {
+  await newCvFromScratch(page)
+  await page.getByLabel("Full name").fill("Jane Doe")
+
+  // An 8×8 JPEG; the app crops and re-encodes it in the browser.
+  const jpeg = Buffer.from(
+    "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAIAAgDASIAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAX/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAABQb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwCEApgr/9k=",
+    "base64"
+  )
+  await page.getByLabel("Photo, JPEG, PNG or WebP").setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: jpeg })
+  await expect(page.getByRole("img", { name: "Your photo" })).toBeVisible()
+  await expect(page.getByText("Your current template doesn't show the photo.")).toBeVisible()
+  await page.getByRole("button", { name: "Use the Profile template" }).click()
+
+  await openSection(page, "Projects")
+  await page.getByRole("button", { name: "Add project" }).click()
+  await page.getByLabel("Project name").fill("Trip planner")
+  await page.getByLabel("Code link").fill("github.com/jane/trips")
+
+  // Small screens show the paper in a Preview tab.
+  const showPaper = async () => {
+    const tab = page.getByRole("button", { name: "Preview", exact: true })
+    if (await tab.isVisible()) await tab.click()
+    return page.getByRole("article", { name: /CV preview/ }).first()
+  }
+  const paper = await showPaper()
+  await expect(paper.getByRole("img", { name: "Profile photo" })).toBeVisible()
+  await expect(paper.getByRole("link", { name: "github.com/jane/trips" })).toHaveAttribute("href", "https://github.com/jane/trips")
+
+  await page.reload()
+  await expect(page.getByLabel("Full name")).toHaveValue("Jane Doe")
+  await expect((await showPaper()).getByRole("img", { name: "Profile photo" })).toBeVisible()
+})

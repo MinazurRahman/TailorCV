@@ -13,7 +13,16 @@ const SOURCE_ID = "e2e-source-cv"
 const now = "2026-12-01T10:00:00.000Z"
 const sourceCv = {
   meta: { id: SOURCE_ID, name: "Main CV", createdAt: now, updatedAt: now, templateId: "classic", paperSize: "a4" },
-  basics: { name: "Jane Doe", headline: "Product designer", email: "jane@example.com", phone: "+44 7700 900123", location: "Leeds, UK", links: [] },
+  basics: {
+    name: "Jane Doe",
+    headline: "Product designer",
+    email: "jane@example.com",
+    phone: "+44 7700 900123",
+    location: "Leeds, UK",
+    links: [],
+    // The photo must stay in the browser; the tailor request is checked for it below.
+    photo: "data:image/jpeg;base64,/9j/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2Q==",
+  },
   summary: "Product designer with eight years of experience in B2B software.",
   experience: [
     {
@@ -74,9 +83,13 @@ test("tailor a CV: analyze, review, accept some, reject some, export", async ({ 
   await expect(page.getByRole("article", { name: /CV preview/ }).locator("mark").first()).toBeVisible()
 
   await page.getByRole("checkbox", { name: /I have this: Jira/ }).check()
+  const tailorBodies: string[] = []
+  page.on("request", (r) => r.url().endsWith("/api/ai/tailor") && tailorBodies.push(r.postData() ?? ""))
   await page.getByRole("button", { name: "Suggest changes" }).click()
   const counter = page.getByText(/\d+ accepted, \d+ rejected, \d+ to review/)
   await expect(counter).toBeVisible({ timeout: 30_000 })
+  expect(tailorBodies.length).toBeGreaterThan(0)
+  for (const body of tailorBodies) expect(body).not.toContain("data:image")
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()
   expect(axe.violations.map((v) => v.id), "review screen").toEqual([])
 

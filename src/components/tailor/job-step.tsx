@@ -49,8 +49,10 @@ export function JobStep({ cvs, source, match }: { cvs: Cv[]; source: Cv | undefi
   async function suggest() {
     if (!source || !session.analysis) return
     setTask("suggest")
+    // The photo stays in this browser: the server never needs it (the model never gets contact
+    // details either), and the changes that come back apply to the full CV here.
     const result = await ai.call<TailorResponse>("/api/ai/tailor", {
-      cv: source,
+      cv: { ...source, basics: { ...source.basics, photo: undefined } },
       job: session.analysis,
       confirmedExtraSkills: session.confirmed,
     })

@@ -4,7 +4,7 @@ import { Packer } from "docx"
 import mammoth from "mammoth"
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs"
 import { describe, expect, it } from "vitest"
-import { fullCv } from "@/test/fixtures"
+import { fullCv, TINY_JPEG } from "@/test/fixtures"
 import { buildDocument } from "./document"
 import { buildDocxDocument } from "./docx"
 import { CvPdf, registerPdfFonts } from "./pdf"
@@ -54,5 +54,32 @@ describe.each(Object.values(TEMPLATES))("$name template", (template) => {
       text += content.items.map((item) => ("str" in item ? item.str + (item.hasEOL ? "\n" : "") : "")).join("") + "\n"
     }
     expectInOrder(text.replace(/•\s*/g, ""), expectedLines)
+  })
+})
+
+describe("links and photo in the files", () => {
+  const profile = fullCv()
+  profile.meta.templateId = "profile"
+  profile.basics.photo = TINY_JPEG
+  profile.projects = [{ id: "p1", name: "Trip planner", description: "Plans trips.", bullets: [], link: "trips.example.com", repo: "github.com/jane/trips" }]
+  const profileBlocks = buildDocument(profile)
+
+  it("DOCX has clickable links and the photo as an inline image", async () => {
+    const buffer = await Packer.toBuffer(buildDocxDocument(profileBlocks, TEMPLATES.profile, "a4", "CV"))
+    const { value: html } = await mammoth.convertToHtml({ buffer })
+    expect(html).toContain('<a href="https://linkedin.com/in/jane/">linkedin.com/in/jane</a>')
+    expect(html).toContain('<a href="https://github.com/jane/trips">github.com/jane/trips</a>')
+    expect(html).toContain('<a href="mailto:jane@example.com">')
+    expect(html).toMatch(/<img src="data:image\/jpeg;base64,/)
+  })
+
+  it("PDF has link annotations and still extracts the addresses as text", async () => {
+    registerPdfFonts(join(process.cwd(), "public", "fonts"))
+    const buffer = await renderToBuffer(<CvPdf blocks={profileBlocks} template={TEMPLATES.profile} paperSize="a4" title="CV" />)
+    const page = await (await getDocument({ data: new Uint8Array(buffer) }).promise).getPage(1)
+    const urls = (await page.getAnnotations()).map((a) => a.url).filter(Boolean)
+    expect(urls).toEqual(expect.arrayContaining(["https://linkedin.com/in/jane/", "https://trips.example.com/", "https://github.com/jane/trips"]))
+    const text = (await page.getTextContent()).items.map((i) => ("str" in i ? i.str : "")).join("")
+    expect(text).toContain("github.com/jane/trips")
   })
 })

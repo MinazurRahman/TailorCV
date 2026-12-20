@@ -2,8 +2,10 @@ import type { PaperSize, TemplateId } from "@/lib/schema/cv"
 import type { BlockKind, Gap } from "./document"
 
 /**
- * Templates differ only in spacing, heading treatment and name size (design.md section 10).
- * All values are in points so the preview (CSS pt), DOCX and PDF use the same numbers.
+ * Templates differ only in spacing, heading treatment and name size (design.md section 10), plus the
+ * two Profile templates, which add the person's photo above the name on request. A photo is the one
+ * exception to section 10's "no images": it's opt-in, inline (never floating or in a header), and the
+ * ATS check warns about it. All values are in points so the preview (CSS pt), DOCX and PDF match.
  */
 export type Template = {
   id: TemplateId
@@ -13,12 +15,17 @@ export type Template = {
   nameSizePt: number
   headingRule: boolean
   gapPt: Record<Gap, number>
+  /** Shows `basics.photo` above the name. */
+  photo: boolean
+  /** Alignment of the photo, name, headline and contact line. */
+  headerAlign: "left" | "center"
 }
 
 export const BODY_SIZE_PT = 10.5
 export const HEADING_SIZE_PT = 12
 export const LINE_HEIGHT = 1.25
 export const BULLET_INDENT_PT = 14
+export const PHOTO_SIZE_PT = 72
 
 export const TEMPLATES: Record<TemplateId, Template> = {
   classic: {
@@ -29,6 +36,8 @@ export const TEMPLATES: Record<TemplateId, Template> = {
     nameSizePt: 15,
     headingRule: true,
     gapPt: { none: 0, entry: 8, section: 14 },
+    photo: false,
+    headerAlign: "left",
   },
   compact: {
     id: "compact",
@@ -38,6 +47,8 @@ export const TEMPLATES: Record<TemplateId, Template> = {
     nameSizePt: 14,
     headingRule: false,
     gapPt: { none: 0, entry: 5, section: 9 },
+    photo: false,
+    headerAlign: "left",
   },
   spacious: {
     id: "spacious",
@@ -47,6 +58,30 @@ export const TEMPLATES: Record<TemplateId, Template> = {
     nameSizePt: 16,
     headingRule: true,
     gapPt: { none: 0, entry: 11, section: 20 },
+    photo: false,
+    headerAlign: "left",
+  },
+  profile: {
+    id: "profile",
+    name: "Profile",
+    description: "Your photo above a centred name, with a thin rule under each heading.",
+    marginPt: 54,
+    nameSizePt: 16,
+    headingRule: true,
+    gapPt: { none: 0, entry: 8, section: 14 },
+    photo: true,
+    headerAlign: "center",
+  },
+  "profile-compact": {
+    id: "profile-compact",
+    name: "Profile compact",
+    description: "Your photo above the name, with tighter spacing and plain bold headings.",
+    marginPt: 40,
+    nameSizePt: 14,
+    headingRule: false,
+    gapPt: { none: 0, entry: 5, section: 9 },
+    photo: true,
+    headerAlign: "left",
   },
 }
 
@@ -58,6 +93,8 @@ export const PAPER: Record<PaperSize, { label: string; widthPt: number; heightPt
 /** Per-block typography shared by every renderer. */
 export function blockStyle(kind: BlockKind, t: Template) {
   switch (kind) {
+    case "photo":
+      return { sizePt: PHOTO_SIZE_PT, bold: false, afterPt: 6 }
     case "name":
       return { sizePt: t.nameSizePt, bold: true, afterPt: 2 }
     case "heading":
@@ -72,4 +109,7 @@ export function blockStyle(kind: BlockKind, t: Template) {
 }
 
 /** Blocks that should never be the last thing on a page. */
-export const KEEP_WITH_NEXT: ReadonlySet<BlockKind> = new Set(["name", "headline", "heading", "title", "meta"])
+export const KEEP_WITH_NEXT: ReadonlySet<BlockKind> = new Set(["photo", "name", "headline", "heading", "title", "meta"])
+
+/** Blocks that follow the template's header alignment. */
+export const HEADER_KINDS: ReadonlySet<BlockKind> = new Set(["photo", "name", "headline", "contact"])

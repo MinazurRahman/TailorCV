@@ -96,6 +96,16 @@
   - **Landing:** the hero shows the whole flow in one still (requirements, match score, marked paper, a change to decide on). Each How it works step has a still of its real UI. New sections: "When it helps" (four real situations) and a closing call to action. Each promise has its evidence: the plain text a tracking system reads, and a flagged change.
   - Plan and review: `docs/design-plan.md`.
 
+- **Links and Profile templates (requested after Phase 8):**
+  - The email, profile links and project links are clickable in the preview, DOCX and PDF, showing the address itself. Only http(s) and mailto become links.
+  - Projects have a Live link and a Code link.
+  - An optional photo is cropped to a 320 px square and re-encoded in the browser (no EXIF or GPS). It's stored with the CV, never sent to the server, and shown only by the new **Profile** and **Profile compact** templates. The ATS check warns when it's shown.
+  - Tests:
+    - `safeHref` refuses `javascript:`, `data:` and `file:` addresses.
+    - DOCX and PDF read back with real hyperlinks and the image.
+    - In the browser: a photo plus the Profile template, and a project code link on the paper.
+    - The tailor request never contains the photo.
+
 ## Current phase
 
 Phase 8: deployed to https://tailorcv-tau.vercel.app (Vercel project `tailorcv`, deploys on push to `main`). Live checks passed: every route returns 200; CSP with a nonce, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, COOP and X-Frame-Options are on every page; API responses are `no-store`; AI routes refuse requests without a session (401); a bad Turnstile token gets 403 and no cookie; `security.txt` is served; creating, editing and exporting a CV works with no console or CSP errors.
