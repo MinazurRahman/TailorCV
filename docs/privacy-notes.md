@@ -44,7 +44,7 @@ The server keeps none of this text. Logs hold only time, route, status, duration
 ### Groq (current: `AI_PROVIDER=groq`)
 - **Training:** "Groq is not permitted to use Inputs or Outputs for training or fine-tuning any AI Model Services or other models" (Services Agreement 4.2, https://console.groq.com/docs/legal/services-agreement).
 - **Retention:** "By default, Groq does not retain customer data for inference requests." Groq "may temporarily log inputs and outputs" when troubleshooting reliability errors or investigating suspected abuse, and "these logs are retained for up to 30 days" (https://console.groq.com/docs/your-data).
-- **Zero Data Retention:** "All customers may enable Zero Data Retention (ZDR) in Data Controls settings." It's opt-in. **Recommended:** turn it on in the Groq console (Settings → Data Controls). Then update the Groq wording in `providers-info.ts` to say Groq keeps nothing.
+- **Zero Data Retention:** "All customers may enable Zero Data Retention (ZDR) in Data Controls settings." It's opt-in. **Required for TailorCV:** "Inference APIs ZDR" is on in the Groq console (Settings → Data Controls), which opts out of the 30-day logs above. `providers-info.ts` tells users Groq keeps nothing, so if ZDR is ever turned off, change that wording the same day. A new Groq account or org must turn it on before its key is used.
 - **Location:** customer data is kept in Google Cloud buckets in the United States.
 
 ### Google Gemini (not used)

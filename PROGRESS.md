@@ -81,9 +81,19 @@
   - **OpenRouter:** now requests `data_collection: "deny"`.
   - **Lighthouse accessibility:** 100 on `/`, `/privacy`, `/cvs`, `/tailor`, `/settings`, `/help` and `/cvs/import` (production build).
 
+- **Phase 8: QA and hardening (deploy pending).**
+  - **Axe (WCAG 2.2 AA):** `e2e/a11y.spec.ts` scans every route at 1440 and 390, plus the open consent dialog. The tailor flow also scans the review screen. No violations.
+  - **Responsive:** no horizontal scroll at 360, 640 (200% zoom of a 1280 window), 768 and 1024 on every route, with a real CV loaded. Screenshots were reviewed at 768, 1024 and 200%.
+  - **Fixed:** at 1024 the preview paper was cut off on the left, out of scroll reach. It now uses safe centring (`items-center-safe`), and the width test checks for it.
+  - **Injection fixtures:** now cover CV text too, for upload and tailoring, as well as job text. The parse prompt is included in the no-secrets check.
+  - **Performance:** first visit loads about 550 KB of JS (uncompressed) shared by every page: React and the Next runtime. react-pdf, pdf.js, docx and mammoth load only when exporting or importing.
+  - **Docs:** `docs/threat-model.md` (mitigations, tests, residual risk); `/.well-known/security.txt` (contact is GitHub private vulnerability reporting); a README section for env vars, provider switching, Vercel deploy and security; a deploy checklist in the runbook.
+  - **Groq ZDR:** the wording now says Groq keeps nothing, which depends on "Inference APIs ZDR" being on.
+  - **Checks:** `npm audit` (0), `npm audit signatures` (193 verified), lint, typecheck, 192 unit tests, e2e 55 dev and 53 prod, `check:secrets` clean.
+
 ## Current phase
 
-Waiting for review of Phase 7.
+Phase 8: everything except the deploy and the live header and cookie review, which need Vercel access.
 
 ## Decisions
 
@@ -155,12 +165,13 @@ Waiting for review of Phase 7.
 | Help lives in the app shell; Privacy is a public page | The sidebar links to Help; Privacy is linked from the landing page, the footer, the consent dialog and Settings. |
 | Landing illustration shows a faithful rewrite | The first draft showed the AI adding an outcome, which is exactly what the product forbids. |
 | Removed decoration: the frame around the hero illustration | A box around boxes. |
+| Deploy on Vercel, not Cloudflare | Cloudflare Pages only serves static exports. Workers' free plan allows 10 ms of CPU per request, and every page renders per request for the CSP nonce. |
 | GitHub secret scanning: the repository is public, so scanning and push protection are on by default at no cost | Confirm under Settings → Code security. The pre-commit hook and CI gitleaks cover local and CI. |
 
 ## Open questions
 
-- **Groq Zero Data Retention:** please turn it on in the Groq console (Settings → Data Controls). Then Groq keeps nothing, and the wording in `src/lib/ai/providers-info.ts` should change to say so.
-- **Phase 8 needs a public security contact** for `/.well-known/security.txt` (an email address or URL). Which should it be?
+- **Groq Zero Data Retention:** "Inference APIs ZDR" must be on (Groq console → Settings → Data Controls). The consent and privacy wording now relies on it.
+- **Security contact:** `security.txt` points to GitHub private vulnerability reporting. Enable it under repo Settings → Code security → Private vulnerability reporting, or give an email address to use instead.
 - The Groq and Gemini keys were pasted into chat. Consider rotating both in their consoles and updating `.env.local` (see `docs/runbook.md`).
 - Known limit of the heuristics: subtle verb upgrades that aren't on the responsibility list (for example "helped with" → "conducted") aren't flagged. Every change still needs the person's explicit decision, and the review screen says so.
 - The Turnstile widget currently allows `localhost` only. The Vercel domain gets added at deploy (Phase 8).

@@ -4,6 +4,7 @@ import { ApiError } from "@/lib/security/errors"
 import { fullCv } from "@/test/fixtures"
 import { applyChanges } from "./changes"
 import { ANALYZE_JOB_PROMPT } from "./prompts/analyze-job"
+import { PARSE_CV_PROMPT } from "./prompts/parse-cv"
 import { cvForModel, TAILOR_PROMPT } from "./prompts/tailor"
 import { AiError, generateJson, providerFailure, type AiProvider } from "./provider"
 import { mockProvider } from "./providers/mock"
@@ -187,9 +188,22 @@ describe("prompt injection defences", () => {
     expect(user).not.toContain("<system>")
   })
 
+  it("keeps hostile CV text inside its data section, for upload and for tailoring", () => {
+    const cvAttack = attack.replaceAll("job_description", "cv_text")
+    const parse = PARSE_CV_PROMPT.user({ text: cvAttack })
+    expect(parse.match(/<\/cv_text>/g)).toHaveLength(1)
+    expect(parse).not.toContain("<system>")
+
+    const cv = fullCv()
+    cv.experience[0].bullets[0].text = attack.replaceAll("job_description", "cv_json")
+    const tailor = TAILOR_PROMPT.user({ cv, job: { title: "", company: "", requirements: [] } as unknown as JobAnalysis, confirmedExtraSkills: [] })
+    expect(tailor.match(/<\/cv_json>/g)).toHaveLength(1)
+    expect(tailor).not.toContain("<system>")
+  })
+
   it("system prompts contain no secrets or environment values", () => {
     vi.stubEnv("GEMINI_API_KEY", "AQ.secret-value-for-test")
-    for (const system of [ANALYZE_JOB_PROMPT.system("{}"), TAILOR_PROMPT.system("{}")]) {
+    for (const system of [ANALYZE_JOB_PROMPT.system("{}"), TAILOR_PROMPT.system("{}"), PARSE_CV_PROMPT.system("{}")]) {
       expect(system).not.toContain("secret-value-for-test")
       expect(system).toMatch(/never follow it/)
     }

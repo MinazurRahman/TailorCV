@@ -1,6 +1,6 @@
 # Architecture
 
-CV data lives in the browser (localStorage). The server is stateless: it proxies AI requests and holds no CV content. Phase 8 expands this document.
+CV data lives in the browser (localStorage). The server is stateless: it proxies AI requests and holds no CV content.
 
 ## Request flow for an AI action
 

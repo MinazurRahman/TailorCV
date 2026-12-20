@@ -39,11 +39,40 @@ test("the menu replaces the sidebar on small screens", async ({ page }, info) =>
   await expect(page.getByRole("dialog")).toBeHidden()
 })
 
-test("no horizontal scroll at 360px", async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 })
-  for (const path of ["/", "/cvs", "/cvs/example", "/cvs/example/export", "/design-check"]) {
-    await page.goto(path)
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
-    expect(overflow, path).toBeLessThanOrEqual(0)
-  }
-})
+// TASKS.md Phase 8.3: 360, 768 and 1024 wide, and 200% zoom (a 1280px window at 200% is 640 CSS px).
+// 1440 and 390 are the two projects' own viewports, covered by every other test.
+for (const width of [360, 640, 768, 1024]) {
+  test(`no horizontal scroll at ${width}px`, async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "the width is set explicitly")
+    await page.setViewportSize({ width, height: 800 })
+    // A real CV, so the editor and export screens are measured with content, not the "not found" page.
+    await page.addInitScript(() => {
+      const at = "2026-12-01T10:00:00.000Z"
+      const cv = {
+        meta: { id: "example", name: "Main CV", createdAt: at, updatedAt: at, templateId: "classic", paperSize: "a4" },
+        basics: { name: "Jane Doe", headline: "Product designer", email: "jane.doe.with.a.long.address@example.com", phone: "", location: "Leeds, UK", links: [] },
+        summary: "Product designer with eight years of experience.",
+        experience: [{ id: "e1", company: "Acme Ltd", title: "Product designer", location: "", start: "2021-03", end: "", current: true, bullets: [{ id: "b1", text: "Worked on the onboarding redesign" }] }],
+        education: [],
+        skills: [],
+        certifications: [],
+        projects: [],
+      }
+      localStorage.setItem("tailorcv:cvs", JSON.stringify({ state: { cvs: { example: cv } }, version: 2 }))
+    })
+    for (const path of ["/", "/privacy", "/cvs", "/cvs/example", "/cvs/example/export", "/cvs/import", "/tailor", "/settings", "/help", "/design-check"]) {
+      await page.goto(path)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+      expect(overflow, path).toBeLessThanOrEqual(0)
+      // A sheet wider than its pane must scroll, not be cut off on the left where scrolling can't reach.
+      if (width >= 1024 && path.endsWith("/export")) await page.locator("article").first().waitFor()
+      const clipped = await page.evaluate(() =>
+        [...document.querySelectorAll("article")].some((a) => {
+          const pane = a.closest(".overflow-auto")
+          return !!pane && a.getBoundingClientRect().left < pane.getBoundingClientRect().left
+        })
+      )
+      expect(clipped, `${path}: paper clipped on the left`).toBe(false)
+    }
+  })
+}

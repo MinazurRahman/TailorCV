@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises"
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 
 // TASKS.md Phase 5 acceptance: with the mock provider, paste a job, analyze, review, accept some
@@ -76,6 +77,8 @@ test("tailor a CV: analyze, review, accept some, reject some, export", async ({ 
   await page.getByRole("button", { name: "Suggest changes" }).click()
   const counter = page.getByText(/\d+ accepted, \d+ rejected, \d+ to review/)
   await expect(counter).toBeVisible({ timeout: 30_000 })
+  const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze()
+  expect(axe.violations.map((v) => v.id), "review screen").toEqual([])
 
   // Accept all never includes the flagged change (the mock invents "25%").
   await page.getByRole("button", { name: "Accept all" }).click()

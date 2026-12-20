@@ -9,7 +9,7 @@ The app also enforces its own global daily cap (`LIMITS.aiDailyCap` in `src/lib/
 | Provider | Where the cap is set | What to check |
 |---|---|---|
 | Google Gemini | Google AI Studio → API keys → the key's project | Free tier: keep **no billing account** linked to the project, so usage stops at the free quota instead of being charged. If billing is ever enabled, set a budget with alerts in Google Cloud Billing → Budgets and alerts. Note: Google can refuse the free tier for a project ("free tier is not available for this project"); use another provider or a different project rather than enabling billing. |
-| Groq | console.groq.com → Settings → Limits | The free plan has fixed request and token limits; nothing is charged. |
+| Groq | console.groq.com → Settings → Limits | The free plan has fixed request and token limits; nothing is charged. Also keep **Settings → Data Controls → Inference APIs ZDR** on: the privacy wording depends on it. |
 | OpenRouter | openrouter.ai → Settings → Credits | Use `:free` models and keep credits at 0, or set a credit limit on the key (Keys → Edit → Credit limit). |
 | Upstash Redis | console.upstash.com → database → Usage / Plan | The free plan stops at its limits; it never charges. Keep the database on the Free plan. |
 | Cloudflare Turnstile | Free; no cap needed | Add the production domain to the widget (Turnstile → TailorCV → Settings → Hostnames). |
@@ -17,6 +17,14 @@ The app also enforces its own global daily cap (`LIMITS.aiDailyCap` in `src/lib/
 ## Environment variables
 
 All are server-only except `NEXT_PUBLIC_TURNSTILE_SITE_KEY` (public by design). See `.env.example`. In production, missing `SESSION_SECRET`, `TURNSTILE_SECRET_KEY`, the selected provider's key, or the Upstash variables make AI routes fail closed with a friendly 503.
+
+## Deploy checklist
+
+1. Vercel → Project → Settings → Environment Variables (Production): `AI_PROVIDER`, the provider key, both Upstash variables, both Turnstile keys, `SESSION_SECRET`.
+2. Cloudflare → Turnstile → TailorCV → Hostnames: add the production domain.
+3. Groq ZDR on (above).
+4. After deploy, check on the live site: `curl -sI https://<domain>/cvs` shows the CSP with a nonce, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and COOP; `/api/session` sets one cookie that is `HttpOnly; Secure; SameSite=Strict; Path=/api` with `Max-Age=1800`; an AI action works end to end; the browser console shows no CSP errors.
+5. Vercel → Firewall: leave the default bot protection on.
 
 ## Rotate a secret
 

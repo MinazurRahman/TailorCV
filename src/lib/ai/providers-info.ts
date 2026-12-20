@@ -11,7 +11,7 @@ export const PROVIDER_INFO: Record<ProviderId, ProviderInfo> = {
     policyUrl: "https://console.groq.com/docs/your-data",
     terms: [
       "Groq doesn't use it to train AI models.",
-      "Groq doesn't keep it after answering, except that it may keep a copy for up to 30 days to investigate abuse or errors.",
+      "Groq doesn't keep it after answering. TailorCV has turned on Groq's zero data retention setting.",
     ],
   },
   gemini: {

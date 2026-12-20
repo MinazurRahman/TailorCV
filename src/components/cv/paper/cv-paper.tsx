@@ -66,9 +66,9 @@ export function CvPaper({
       {!pages ? (
         <Skeleton className="mx-auto rounded-paper" style={{ ...sheet, zoom }} />
       ) : (
-        <div className="flex flex-col items-center gap-6">
+        <div className="flex flex-col items-center-safe gap-6">
           {pages.map((indexes, p) => (
-            <div key={p} className="flex flex-col items-center gap-2">
+            <div key={p} className="flex flex-col items-center-safe gap-2">
               <article
                 aria-label={`CV preview, page ${p + 1} of ${pages.length}`}
                 className="overflow-hidden rounded-paper bg-paper font-paper text-paper-ink shadow-paper"
