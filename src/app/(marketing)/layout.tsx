@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { Mail } from "lucide-react"
 import { Logo } from "@/components/brand/logo"
+import { ThemeToggle } from "@/components/shell/theme-toggle"
 import { buttonVariants } from "@/components/ui/button"
 
 const AUTHOR = {
@@ -47,6 +48,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
                 <Link href="/cvs" className="rounded-control px-2.5 py-2 font-medium text-ink hover:underline">
                   Open the app
                 </Link>
+              </li>
+              <li>
+                <ThemeToggle />
               </li>
             </ul>
           </nav>

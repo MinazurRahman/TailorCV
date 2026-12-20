@@ -9,8 +9,9 @@ function tokens(block: string) {
   return Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]))
 }
 
-const light = tokens(css.slice(0, css.indexOf("@media (prefers-color-scheme: dark)")))
-const dark = { ...light, ...tokens(css.slice(css.indexOf("@media (prefers-color-scheme: dark)"), css.indexOf("@theme"))) }
+const DARK = ':root[data-theme="dark"]'
+const light = tokens(css.slice(0, css.indexOf(DARK)))
+const dark = { ...light, ...tokens(css.slice(css.indexOf(DARK), css.indexOf("@theme"))) }
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {

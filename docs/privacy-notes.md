@@ -11,6 +11,7 @@ Provider terms were read on 2026-12-19. Re-check them when changing provider, an
 | `tailorcv:cvs` | Every CV, in full (including any cover letter, tracked application and the job analysis it was tailored for), including the photo if one was added: a 320 px JPEG re-encoded in the browser, which drops camera and GPS metadata. The photo is never sent to the server, not even with the tailor request. |
 | `tailorcv:tailor` | The current tailoring session: job text, job analysis, suggested changes, decisions |
 | `tailorcv:ai-consent` | `v<version>:<provider>` once the person agrees to AI use (localStorage if "Don't show again" was ticked, otherwise sessionStorage) |
+| `tailorcv:theme` | `light` or `dark` once the person uses the theme toggle; without it the device setting decides |
 | `tailorcv:unreadable` | Stored CVs that no longer match the schema, kept rather than deleted |
 
 None of this is encrypted. Settings explains that, and "Delete all my data" removes every `tailorcv:` key from localStorage and sessionStorage.

@@ -4,6 +4,7 @@ import { headers } from "next/headers"
 import { ClientConfigProvider } from "@/components/security/client-config"
 import { providerInfo } from "@/lib/ai/providers-info"
 import { siteUrl } from "@/lib/site"
+import { THEME_SCRIPT } from "@/lib/theme"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import "./globals.css"
@@ -33,7 +34,13 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? undefined
   return (
-    <html lang="en" className={`${geist.variable} ${arimo.variable}`}>
+    // suppressHydrationWarning: the theme script sets data-theme on <html> before React hydrates.
+    <html lang="en" className={`${geist.variable} ${arimo.variable}`} suppressHydrationWarning>
+      <head>
+        {/* A constant script with this request's nonce (no user data), so the theme applies before the first paint. */}
+        {/* eslint-disable-next-line react/no-danger */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <ClientConfigProvider nonce={nonce} aiProvider={providerInfo(process.env.AI_PROVIDER).id}>
           <TooltipProvider>{children}</TooltipProvider>

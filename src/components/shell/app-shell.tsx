@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { cn } from "@/lib/utils"
 import { Logo } from "@/components/brand/logo"
+import { ThemeToggle } from "./theme-toggle"
 
 const navItems = [
   { href: "/cvs", label: "My CVs", icon: FileText },
@@ -86,29 +87,35 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <nav aria-label="Main">
           <NavList />
         </nav>
-        <p className="mt-auto px-3 text-small text-ink-muted">Stored in this browser only.</p>
+        <div className="mt-auto flex flex-col gap-2">
+          <ThemeToggle withLabel className="mx-1 w-fit" />
+          <p className="px-3 text-small text-ink-muted">Stored in this browser only.</p>
+        </div>
       </aside>
 
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-surface px-4 lg:hidden">
         <Wordmark />
-        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <Button
-            variant="ghost"
-            size="compact"
-            onClick={() => setMenuOpen(true)}
-            aria-expanded={menuOpen}
-          >
-            <Menu aria-hidden />
-            Menu
-          </Button>
-          <SheetContent side="left" className="w-[280px] px-3 py-5">
-            <SheetTitle className="px-3 pb-4">TailorCV</SheetTitle>
-            <nav aria-label="Main">
-              <NavList onNavigate={() => setMenuOpen(false)} />
-            </nav>
-            <p className="mt-auto px-3 text-small text-ink-muted">Stored in this browser only.</p>
-          </SheetContent>
-        </Sheet>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+            <Button
+              variant="ghost"
+              size="compact"
+              onClick={() => setMenuOpen(true)}
+              aria-expanded={menuOpen}
+            >
+              <Menu aria-hidden />
+              Menu
+            </Button>
+            <SheetContent side="left" className="w-[280px] px-3 py-5">
+              <SheetTitle className="px-3 pb-4">TailorCV</SheetTitle>
+              <nav aria-label="Main">
+                <NavList onNavigate={() => setMenuOpen(false)} />
+              </nav>
+              <p className="mt-auto px-3 text-small text-ink-muted">Stored in this browser only.</p>
+            </SheetContent>
+          </Sheet>
+        </div>
       </header>
 
       <main id="main" className="min-w-0">

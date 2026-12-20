@@ -77,3 +77,25 @@ for (const width of [360, 640, 768, 1024]) {
     }
   })
 }
+
+test("the theme follows the device until toggled, and the choice survives a reload", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "same on every screen size")
+  const theme = () => page.evaluate(() => document.documentElement.dataset.theme)
+
+  await page.emulateMedia({ colorScheme: "dark" })
+  await page.goto("/")
+  await page.evaluate(() => localStorage.removeItem("tailorcv:theme"))
+  await page.reload()
+  expect(await theme()).toBe("dark")
+
+  await page.getByRole("button", { name: "Switch to light mode" }).click()
+  expect(await theme()).toBe("light")
+  await page.reload()
+  // Set by the head script before the page draws, so it's already right on load.
+  expect(await theme()).toBe("light")
+
+  await page.goto("/cvs")
+  await page.getByRole("button", { name: "Dark mode", exact: true }).click() // the sidebar shows a text label
+  expect(await theme()).toBe("dark")
+  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe("rgb(255, 255, 255)")
+})

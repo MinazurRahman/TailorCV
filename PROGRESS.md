@@ -128,6 +128,13 @@
     - The greeting, sign-off and name are added in the browser. Downloads in DOCX, PDF and TXT in the CV's template.
   - Re-saving a tailored CV keeps its application and cover letter. A new tailored copy never inherits the source's.
 
+- **Dark mode toggle:**
+  - A sun/moon button in the site header, the app sidebar ("Dark mode" / "Light mode") and the mobile header.
+  - With no saved choice the device setting decides. The choice is saved as `tailorcv:theme`.
+  - A constant inline script with the request's CSP nonce sets `data-theme` before the first paint, so there's no white flash.
+  - The dark tokens moved from the media query to `:root[data-theme="dark"]`; Tailwind's `dark:` variant follows the same attribute.
+  - Also fixed: the landing page's promise band no longer turns into a light slab in dark mode.
+
 ## Current phase
 
 Phase 8: deployed to https://tailorcv-tau.vercel.app (Vercel project `tailorcv`, deploys on push to `main`). Live checks passed: every route returns 200; CSP with a nonce, HSTS (preload), nosniff, Referrer-Policy, Permissions-Policy, COOP and X-Frame-Options are on every page; API responses are `no-store`; AI routes refuse requests without a session (401); a bad Turnstile token gets 403 and no cookie; `security.txt` is served; creating, editing and exporting a CV works with no console or CSP errors.

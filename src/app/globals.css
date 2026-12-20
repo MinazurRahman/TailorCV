@@ -2,6 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/* Tailwind's dark: variant follows the theme toggle, not only the device setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* Design tokens: see design.md section 3. Components use the Tailwind names below, never hex values. */
 
 :root {
@@ -37,29 +40,29 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #12151b;
-    --surface: #1a1f28;
-    --surface-sunken: #151920;
-    --ink: #e8ebf0;
-    --ink-muted: #a3abb8;
-    --ink-faint: #6b7484;
-    --line: #2a303b;
-    --line-strong: #646d7d;
-    --primary: #6b93ff;
-    --primary-hover: #8aabff;
-    --primary-soft: #1e2a45;
-    --on-primary: #12151b;
-    --success: #4cc38a;
-    --success-soft: #16301f;
-    --warning: #e0a23a;
-    --warning-soft: #33260f;
-    --danger: #f27066;
-    --danger-soft: #3a1a18;
-    --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.4);
-    color-scheme: dark;
-  }
+/* Dark theme. The script in app/layout.tsx sets data-theme before the first paint: the person's saved
+   choice from the theme toggle, otherwise the device setting. */
+:root[data-theme="dark"] {
+  --canvas: #12151b;
+  --surface: #1a1f28;
+  --surface-sunken: #151920;
+  --ink: #e8ebf0;
+  --ink-muted: #a3abb8;
+  --ink-faint: #6b7484;
+  --line: #2a303b;
+  --line-strong: #646d7d;
+  --primary: #6b93ff;
+  --primary-hover: #8aabff;
+  --primary-soft: #1e2a45;
+  --on-primary: #12151b;
+  --success: #4cc38a;
+  --success-soft: #16301f;
+  --warning: #e0a23a;
+  --warning-soft: #33260f;
+  --danger: #f27066;
+  --danger-soft: #3a1a18;
+  --shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
 }
 
 @theme inline {

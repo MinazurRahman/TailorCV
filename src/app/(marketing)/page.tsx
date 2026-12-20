@@ -89,7 +89,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section aria-labelledby="promise-heading" className="bg-ink text-canvas">
+      <section aria-labelledby="promise-heading" className="bg-ink text-canvas dark:border-y dark:border-line dark:bg-surface dark:text-ink">
         <div className={`${container} grid gap-12 py-16 lg:grid-cols-2 lg:py-20`}>
           <h2 id="promise-heading" className="text-page font-semibold lg:col-span-2">
             Readable by tracking systems, and true to you
